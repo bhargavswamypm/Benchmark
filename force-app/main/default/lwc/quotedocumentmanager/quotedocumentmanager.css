@@ -1,0 +1,68 @@
+.document-card {
+    border-left: 4px solid #0070d2;
+    transition: all 0.3s ease;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+}
+
+.document-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+    background-color: #f4f6f9;
+}
+
+.document-info {
+    padding: 0 15px;
+}
+
+.document-info strong {
+    color: #16325c;
+    font-size: 1rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 0 15px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-state lightning-icon {
+    color: #d6d6d6;
+}
+
+.document-count {
+    font-weight: 600;
+    color: #0070d2;
+}
+
+.slds-border_top {
+    border-top: 1px solid #d6d6d6;
+}
+
+@media (max-width: 768px) {
+    .action-buttons {
+        width: 100%;
+        justify-content: flex-start;
+        margin-top: 10px;
+    }
+
+    .slds-grid_align-spread {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .slds-col {
+        width: 100%;
+    }
+
+    .document-card {
+        padding: 15px 0;
+    }
+}

@@ -1,0 +1,214 @@
+.quoteHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.headerLeft {
+    display: flex;
+    flex-direction: column;
+}
+
+.quoteTitle {
+    font-size: 24px;
+    font-weight: bold;
+    color: #0b5394;
+}
+
+.quoteNumber {
+    font-size: 16px;
+    color: #666;
+    margin-top: 4px;
+}
+
+.headerRight {
+    display: flex;
+    gap: 10px;
+}
+
+.statusBadge {
+    margin-left: 10px;
+}
+
+.summaryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.summaryCard {
+    background-color: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    padding: 16px;
+}
+
+.cardTitle {
+    font-weight: bold;
+    font-size: 14px;
+    color: #0b5394;
+    margin-bottom: 12px;
+}
+
+.summaryCard p {
+    margin: 4px 0;
+    font-size: 13px;
+}
+
+.summaryCard p strong {
+    display: block;
+    color: #333;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.sectionHeading {
+    font-size: 18px;
+    font-weight: bold;
+    color: #0b5394;
+    margin: 20px 0 12px 0;
+}
+
+.totalCard {
+    background: linear-gradient(135deg, #f5f8fa 0%, #e8f0f7 100%);
+    border: 2px solid #0b5394;
+    border-radius: 4px;
+    padding: 20px;
+    margin: 20px 0;
+    display: grid;
+    gap: 12px;
+}
+
+.totalCard div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+}
+
+.totalCard span {
+    font-weight: 600;
+    color: #333;
+}
+
+.totalCard strong {
+    font-size: 18px;
+    color: #0b5394;
+}
+
+.grandTotal {
+    border-top: 2px solid #0b5394;
+    padding-top: 12px;
+    margin-top: 8px;
+}
+
+.grandTotal span {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.grandTotal strong {
+    font-size: 22px;
+    color: #0b5394;
+}
+
+.buttonBar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.buttonBar lightning-button {
+    flex: 1;
+    min-width: 120px;
+}
+
+/* PDF GENERATION STATUS STYLES */
+.pdfGenerationStatus {
+    background-color: #f0f4f8;
+    border: 2px solid #0b5394;
+    border-radius: 8px;
+    padding: 32px 24px;
+    margin: 20px 0;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pdfGenerationStatus ::slotted(lightning-spinner) {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.statusText {
+    margin-top: 20px;
+}
+
+.statusText p {
+    margin: 8px 0;
+}
+
+.statusText .slds-text-heading_small {
+    color: #0b5394;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.timerText {
+    font-size: 28px;
+    font-weight: bold;
+    color: #0b5394;
+    letter-spacing: 2px;
+    margin: 16px 0 12px 0;
+    font-family: 'Courier New', monospace;
+}
+
+.statusText .slds-text-body_regular {
+    color: #333;
+}
+
+.statusText .slds-text-body_small {
+    color: #666;
+    margin-top: 12px;
+}
+
+/* BUTTON DISABLED STATE */
+.generateButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .summaryGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .quoteHeader {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .headerRight {
+        margin-top: 12px;
+        width: 100%;
+    }
+
+    .buttonBar {
+        flex-direction: column;
+    }
+
+    .buttonBar lightning-button {
+        width: 100%;
+    }
+
+    .timerText {
+        font-size: 24px;
+    }
+
+    .pdfGenerationStatus {
+        padding: 24px 16px;
+    }
+}

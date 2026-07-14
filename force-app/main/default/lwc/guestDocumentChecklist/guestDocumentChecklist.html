@@ -1,0 +1,455 @@
+<template>
+    <div class="gdc-container">
+
+        <img src={topLetterheadImage} class="gdc-letterhead-top" alt="" />
+<div class="gdc-content">
+        <template if:true={banner.visible}>
+            <div class={bannerClass}>
+                <span class="gdc-banner-text">{banner.text}</span>
+                <button class="gdc-banner-close" onclick={dismissBanner} aria-label="Dismiss">×</button>
+            </div>
+        </template>
+
+        <template if:true={loading}>
+            <lightning-spinner size="medium" alternative-text="Loading"></lightning-spinner>
+        </template>
+
+        <template if:true={hasError}>
+            <div class="gdc-error">
+                {errorMessage}
+            </div>
+        </template>
+
+        <template if:false={hasError}>
+            <template if:false={loading}>
+
+                <div class="gdc-header">
+                    <h1 class="gdc-heading">Document Checklist</h1>
+                    <div class="gdc-subheading">
+                        <span class="gdc-contact-name">{contactName}</span>
+                        <span class="gdc-opp-name">{opportunityName} — {stageName}</span>
+                    </div>
+                    <div class="gdc-overall-status">
+                        <span class={statusBadgeClass}>{overallStatusText}</span>
+                        <span class="gdc-detail-text">{detailText}</span>
+                    </div>
+                    <div class="gdc-submit-row">
+                        <lightning-button
+                            variant="neutral"
+                            label={saveButtonLabel}
+                            onclick={handleSave}
+                            disabled={saveDisabled}>
+                        </lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Submit"
+                            onclick={handleSubmit}
+                            disabled={submitDisabled}>
+                        </lightning-button>
+                    </div>
+                </div>
+
+                <div class="gdc-checklist-wrapper">
+
+                    <template if:true={hasCategories}>
+
+                        <template for:each={categories} for:item="category">
+                            <div key={category.categoryName} class="gdc-category">
+
+                                <h3 class="gdc-category-title">{category.categoryName}</h3>
+
+                                <div class="gdc-blocks">
+
+                                    <!-- Mandatory Block -->
+                                    <template if:true={category.hasMandatory}>
+                                        <div class="gdc-block gdc-block-mandatory">
+                                            <div class="gdc-block-header">
+                                                <lightning-icon icon-name="utility:priority" size="x-small"></lightning-icon>
+                                                <span>Mandatory</span>
+                                            </div>
+                                            <div class="gdc-block-body">
+                                                <template for:each={category.mandatory} for:item="doc">
+                                                    <div key={doc.applicantChecklistId} class="gdc-doc-row">
+                                                        <div class="gdc-doc-name">
+                                                            {doc.documentName}
+                                                            <span class={doc.statusBadgeClass}>{doc.displayStatus}</span>
+                                                        </div>
+                                                        <template if:true={doc.remarks}>
+                                                            <div class="gdc-doc-remarks">{doc.remarks}</div>
+                                                        </template>
+                                                        <div class="gdc-doc-upload">
+                                                            <template if:true={doc.canUpload}>
+                                                                <label class="gdc-upload-button">
+                                                                    <input type="file" class="gdc-file-input" data-item-id={doc.applicantChecklistId} accept={acceptedFormats} onchange={handleFileSelected} multiple />
+                                                                    <lightning-icon icon-name="utility:upload" size="x-small"></lightning-icon>
+                                                                    <span>Choose Files</span>
+                                                                </label>
+                                                            </template>
+                                                            <template if:false={doc.canUpload}>
+                                                                <div class="gdc-locked-note">
+                                                                    <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                                                    <span>Reviewed — no further changes</span>
+                                                                </div>
+                                                            </template>
+                                                            <template if:true={doc.hasFiles}>
+                                                                <ul class="gdc-file-list">
+                                                                    <template for:each={doc.files} for:item="file">
+                                                                        <li key={file.contentDocumentId} class="gdc-file-pill">
+                                                                            <span class="gdc-file-link" data-content-version-id={file.contentVersionId} data-file-name={file.fileName} onclick={handlePreviewSaved}>
+                                                                                <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                <span class="gdc-file-name">{file.fileName}</span>
+                                                                            </span>
+                                                                            <template if:true={doc.canDelete}>
+                                                                                <!--<lightning-button-icon
+                                                                                    icon-name="utility:close"
+                                                                                    variant="bare"
+                                                                                    size="xx-small"
+                                                                                    alternative-text="Remove file"
+                                                                                    data-doc-id={file.contentDocumentId}
+                                                                                    data-item-id={doc.applicantChecklistId}
+                                                                                    data-file-name={file.fileName}
+                                                                                    onclick={handleDeleteFile}>
+                                                                                </lightning-button-icon>-->
+                                                                            </template>
+                                                                        </li>
+                                                                    </template>
+                                                                </ul>
+                                                            </template>
+                                                            <template if:true={doc.hasStagedFiles}>
+                                                                <ul class="gdc-file-list gdc-staged-list">
+                                                                    <template for:each={doc.stagedFiles} for:item="file">
+                                                                        <li key={file.tempId} class="gdc-file-pill gdc-file-pill-staged">
+                                                                            <span class="gdc-file-link" data-item-id={doc.applicantChecklistId} data-temp-id={file.tempId} onclick={handlePreviewStaged}>
+                                                                                <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                <span class="gdc-file-name">{file.fileName}</span>
+                                                                                <span class="gdc-staged-tag">Not saved</span>
+                                                                            </span>
+                                                                            <lightning-button-icon
+                                                                                icon-name="utility:close"
+                                                                                variant="bare"
+                                                                                size="xx-small"
+                                                                                alternative-text="Remove staged file"
+                                                                                data-item-id={doc.applicantChecklistId}
+                                                                                data-temp-id={file.tempId}
+                                                                                onclick={handleRemoveStaged}>
+                                                                            </lightning-button-icon>
+                                                                        </li>
+                                                                    </template>
+                                                                </ul>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Any-One Group Blocks -->
+                                    <template for:each={category.anyOneGroups} for:item="group">
+                                        <div key={group.groupKey} class="gdc-block gdc-block-anyone">
+                                            <div class="gdc-block-header">
+                                                <lightning-icon icon-name="utility:choice" size="x-small"></lightning-icon>
+                                                <span>{group.groupLabel}</span>
+                                                <span class="gdc-hint">— any one required</span>
+                                            </div>
+                                            <div class="gdc-block-body">
+                                                <template for:each={group.documents} for:item="doc">
+                                                    <div key={doc.applicantChecklistId} class="gdc-doc-row">
+                                                        <div class="gdc-doc-name">
+                                                            {doc.documentName}
+                                                            <span class={doc.statusBadgeClass}>{doc.displayStatus}</span>
+                                                        </div>
+                                                        <template if:true={doc.remarks}>
+                                                            <div class="gdc-doc-remarks">{doc.remarks}</div>
+                                                        </template>
+                                                        <div class="gdc-doc-upload">
+                                                            <template if:true={doc.canUpload}>
+                                                                <label class="gdc-upload-button">
+                                                                    <input type="file" class="gdc-file-input" data-item-id={doc.applicantChecklistId} accept={acceptedFormats} onchange={handleFileSelected} multiple />
+                                                                    <lightning-icon icon-name="utility:upload" size="x-small"></lightning-icon>
+                                                                    <span>Choose Files</span>
+                                                                </label>
+                                                            </template>
+                                                            <template if:false={doc.canUpload}>
+                                                                <div class="gdc-locked-note">
+                                                                    <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                                                    <span>Reviewed — no further changes</span>
+                                                                </div>
+                                                            </template>
+                                                            <template if:true={doc.hasFiles}>
+                                                                <ul class="gdc-file-list">
+                                                                    <template for:each={doc.files} for:item="file">
+                                                                        <li key={file.contentDocumentId} class="gdc-file-pill">
+                                                                            <span class="gdc-file-link" data-content-version-id={file.contentVersionId} data-file-name={file.fileName} onclick={handlePreviewSaved}>
+                                                                                <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                <span class="gdc-file-name">{file.fileName}</span>
+                                                                            </span>
+                                                                            <template if:true={doc.canDelete}>
+                                                                                <!--<lightning-button-icon
+                                                                                    icon-name="utility:close"
+                                                                                    variant="bare"
+                                                                                    size="xx-small"
+                                                                                    alternative-text="Remove file"
+                                                                                    data-doc-id={file.contentDocumentId}
+                                                                                    data-item-id={doc.applicantChecklistId}
+                                                                                    data-file-name={file.fileName}
+                                                                                    onclick={handleDeleteFile}>
+                                                                                </lightning-button-icon>-->
+                                                                            </template>
+                                                                        </li>
+                                                                    </template>
+                                                                </ul>
+                                                            </template>
+                                                            <template if:true={doc.hasStagedFiles}>
+                                                                <ul class="gdc-file-list gdc-staged-list">
+                                                                    <template for:each={doc.stagedFiles} for:item="file">
+                                                                        <li key={file.tempId} class="gdc-file-pill gdc-file-pill-staged">
+                                                                            <span class="gdc-file-link" data-item-id={doc.applicantChecklistId} data-temp-id={file.tempId} onclick={handlePreviewStaged}>
+                                                                                <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                <span class="gdc-file-name">{file.fileName}</span>
+                                                                                <span class="gdc-staged-tag">Not saved</span>
+                                                                            </span>
+                                                                            <lightning-button-icon
+                                                                                icon-name="utility:close"
+                                                                                variant="bare"
+                                                                                size="xx-small"
+                                                                                alternative-text="Remove staged file"
+                                                                                data-item-id={doc.applicantChecklistId}
+                                                                                data-temp-id={file.tempId}
+                                                                                onclick={handleRemoveStaged}>
+                                                                            </lightning-button-icon>
+                                                                        </li>
+                                                                    </template>
+                                                                </ul>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Optional Block -->
+                                    <template if:true={category.hasOptional}>
+                                        <div class="gdc-block gdc-block-optional">
+                                            <div class="gdc-block-header">
+                                                <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                                                <span>Optional</span>
+                                            </div>
+                                            <div class="gdc-block-body">
+                                                <template for:each={category.optional} for:item="doc">
+                                                    <div key={doc.applicantChecklistId} class="gdc-doc-row">
+                                                        <div class="gdc-doc-name">
+                                                            {doc.documentName}
+                                                            <span class={doc.statusBadgeClass}>{doc.displayStatus}</span>
+                                                        </div>
+                                                        <template if:true={doc.remarks}>
+                                                            <div class="gdc-doc-remarks">{doc.remarks}</div>
+                                                        </template>
+                                                        <div class="gdc-doc-upload">
+                                                            <template if:true={doc.canUpload}>
+                                                                <label class="gdc-upload-button">
+                                                                    <input type="file" class="gdc-file-input" data-item-id={doc.applicantChecklistId} accept={acceptedFormats} onchange={handleFileSelected} multiple />
+                                                                    <lightning-icon icon-name="utility:upload" size="x-small"></lightning-icon>
+                                                                    <span>Choose Files</span>
+                                                                </label>
+                                                            </template>
+                                                            <template if:false={doc.canUpload}>
+                                                                <div class="gdc-locked-note">
+                                                                    <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                                                    <span>Reviewed — no further changes</span>
+                                                                </div>
+                                                            </template>
+                                                            <template if:true={doc.hasFiles}>
+                                                                <ul class="gdc-file-list">
+                                                                    <template for:each={doc.files} for:item="file">
+                                                                        <li key={file.contentDocumentId} class="gdc-file-pill">
+                                                                            <span class="gdc-file-link" data-content-version-id={file.contentVersionId} data-file-name={file.fileName} onclick={handlePreviewSaved}>
+                                                                                <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                <span class="gdc-file-name">{file.fileName}</span>
+                                                                            </span>
+                                                                            <template if:true={doc.canDelete}>
+                                                                                <!--<lightning-button-icon
+                                                                                    icon-name="utility:close"
+                                                                                    variant="bare"
+                                                                                    size="xx-small"
+                                                                                    alternative-text="Remove file"
+                                                                                    data-doc-id={file.contentDocumentId}
+                                                                                    data-item-id={doc.applicantChecklistId}
+                                                                                    data-file-name={file.fileName}
+                                                                                    onclick={handleDeleteFile}>
+                                                                                </lightning-button-icon>-->
+                                                                            </template>
+                                                                        </li>
+                                                                    </template>
+                                                                </ul>
+                                                            </template>
+                                                            <template if:true={doc.hasStagedFiles}>
+                                                                <ul class="gdc-file-list gdc-staged-list">
+                                                                    <template for:each={doc.stagedFiles} for:item="file">
+                                                                        <li key={file.tempId} class="gdc-file-pill gdc-file-pill-staged">
+                                                                            <span class="gdc-file-link" data-item-id={doc.applicantChecklistId} data-temp-id={file.tempId} onclick={handlePreviewStaged}>
+                                                                                <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                <span class="gdc-file-name">{file.fileName}</span>
+                                                                                <span class="gdc-staged-tag">Not saved</span>
+                                                                            </span>
+                                                                            <lightning-button-icon
+                                                                                icon-name="utility:close"
+                                                                                variant="bare"
+                                                                                size="xx-small"
+                                                                                alternative-text="Remove staged file"
+                                                                                data-item-id={doc.applicantChecklistId}
+                                                                                data-temp-id={file.tempId}
+                                                                                onclick={handleRemoveStaged}>
+                                                                            </lightning-button-icon>
+                                                                        </li>
+                                                                    </template>
+                                                                </ul>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                </div>
+
+                            </div>
+                        </template>
+
+                    </template>
+
+                    <template if:false={hasCategories}>
+                        <div class="gdc-empty">
+                            No document requirements found yet. Please check back later.
+                        </div>
+                    </template>
+
+                </div>
+
+            </template>
+        </template>
+
+        <template if:true={showVerificationPopup}>
+
+    <section class="gdc-modal-backdrop">
+
+        <div class="gdc-modal">
+
+            <div class="gdc-modal-header">
+                {verificationTitle}
+            </div>
+
+            <div class="gdc-modal-body">
+
+                <p>{verificationMessage}</p>
+
+                <template if:true={verificationMissingDocs.length}>
+
+                    <ul class="gdc-modal-list">
+
+                        <template
+                            for:each={verificationMissingDocs}
+                            for:item="doc">
+
+                            <li key={doc}>
+                                • {doc}
+                            </li>
+
+                        </template>
+
+                    </ul>
+
+                </template>
+
+            </div>
+
+            <div class="gdc-modal-footer">
+
+                <lightning-button
+                    variant="brand"
+                    label="Close"
+                    onclick={closeVerificationPopup}>
+                </lightning-button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</template>
+
+        <template if:true={previewModal.open}>
+
+    <section class="gdc-modal-backdrop">
+
+        <div class="gdc-modal gdc-preview-modal">
+
+<div class="gdc-modal-header gdc-preview-header">
+
+    <span class="gdc-preview-title">
+        {previewModal.fileName}
+    </span>
+
+    <div class="gdc-preview-header-actions">
+
+        <a
+            href={previewModal.objectUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gdc-open-new-tab">
+            Open in New Tab
+        </a>
+
+        <lightning-button-icon
+            icon-name="utility:close"
+            variant="bare"
+            alternative-text="Close"
+            onclick={closePreview}>
+        </lightning-button-icon>
+
+    </div>
+
+</div>
+
+            <div class="gdc-modal-body gdc-preview-body">
+
+                <template if:true={previewModal.loading}>
+                    <lightning-spinner size="medium" alternative-text="Loading preview"></lightning-spinner>
+                </template>
+
+                <template if:true={previewModal.errorMessage}>
+                    <div class="gdc-error">{previewModal.errorMessage}</div>
+                </template>
+
+                <template if:true={previewIsImage}>
+                    <img src={previewModal.objectUrl} class="gdc-preview-image" alt={previewModal.fileName} />
+                </template>
+
+                <template if:true={previewIsPdf}>
+                    <object data={previewModal.objectUrl} type="application/pdf" class="gdc-preview-pdf">
+                        <p>PDF preview isn't available in this view. Please click on <strong>Open in New Tab</strong></p>
+                    </object>
+                </template>
+
+                <template if:true={previewIsUnsupported}>
+                    <div class="gdc-preview-unsupported">
+                        In-modal preview isn't available for this file type, but it uploaded successfully — <strong>{previewModal.fileName}</strong>. Use the link below to open it directly.
+                    </div>
+                </template>
+
+
+            </div>
+
+        </div>
+
+    </section>
+
+</template>
+</div>
+        <img src={bottomLetterheadImage} class="gdc-letterhead-bottom" alt="" />
+
+    </div>
+</template>

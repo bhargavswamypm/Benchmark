@@ -1,0 +1,144 @@
+<template>
+    <div class="slds-p-around_large">
+
+        <!-- Loading Spinner for Initial Setup -->
+        <template if:true={isLoading}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- Main Content -->
+        <template if:false={isLoading}>
+            <template if:true={isDataLoaded}>
+                <lightning-card>
+                    <!-- Card Header -->
+                    <div slot="title" class="quoteHeader">
+                        <div class="headerLeft">
+                            <div class="quoteTitle">Quotation</div>
+                            <div class="quoteNumber">#{quoteData.number}</div>
+                        </div>
+                        <div class="headerRight">
+                            <lightning-badge label={quoteData.status} class="statusBadge"></lightning-badge>
+                        </div>
+                    </div>
+
+                    <!-- Summary Grid -->
+                    <div class="summaryGrid">
+                        <div class="summaryCard">
+                            <div class="cardTitle">Quote Information</div>
+                            <p><strong>Created</strong></p>
+                            <p>{quoteData.createdDate}</p>
+                            <p><strong>Expires</strong></p>
+                            <p>{quoteData.expirationDate}</p>
+                        </div>
+
+                        <div class="summaryCard">
+                            <div class="cardTitle">Customer</div>
+                            <p><strong>{quoteData.account.name}</strong></p>
+                            <p>{quoteData.account.billingStreet}</p>
+                            <p>{quoteData.account.billingCity} {quoteData.account.billingState}</p>
+                            <p>{quoteData.account.billingPostalCode}</p>
+                        </div>
+
+                        <div class="summaryCard">
+                            <div class="cardTitle">Sales Representative</div>
+                            <p><strong>{quoteData.owner.name}</strong></p>
+                            <p>{quoteData.owner.email}</p>
+                            <p>{quoteData.owner.phone}</p>
+                        </div>
+                    </div>
+
+                    <!-- Line Items Section -->
+                    <div class="slds-p-bottom_large">
+                        <div class="sectionHeading">Products & Services</div>
+                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                            <thead>
+                                <tr class="slds-line-height_reset">
+                                    <th class="slds-text-align_center">No.</th>
+                                    <th>Product Name</th>
+                                    <th>Description</th>
+                                    <th class="slds-text-align_right">Quantity</th>
+                                    <th class="slds-text-align_right">Unit Price</th>
+                                    <th class="slds-text-align_right">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={lineItems} for:item="item">
+                                    <tr key={item.Id} class="slds-line-height_reset">
+                                        <td class="slds-text-align_center" data-label="No.">{item.lineNumber}</td>
+                                        <td data-label="Product Name">{item.productName}</td>
+                                        <td data-label="Description">{item.productDescription}</td>
+                                        <td class="slds-text-align_right" data-label="Quantity">{item.quantity}</td>
+                                        <td class="slds-text-align_right" data-label="Unit Price">{item.unitPrice}</td>
+                                        <td class="slds-text-align_right" data-label="Total">{item.totalPrice}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals Section -->
+                    <div class="totalCard">
+                        <div>
+                            <span>Subtotal</span>
+                            <strong>{quoteData.subtotal}</strong>
+                        </div>
+                        <div>
+                            <span>Tax</span>
+                            <strong>{quoteData.tax}</strong>
+                        </div>
+                        <div class="grandTotal">
+                            <span>Total</span>
+                            <strong>{quoteData.grandTotal}</strong>
+                        </div>
+                    </div>
+
+                    <!-- PDF Generation Status (Shown during generation) -->
+                    <template if:true={isPdfGenerating}>
+                        <div class="pdfGenerationStatus">
+                            <lightning-spinner alternative-text="Generating PDF"></lightning-spinner>
+                            <div class="statusText">
+                                <p class="slds-text-heading_small">Generating Your Quote PDF</p>
+                                <p class="slds-text-body_regular timerText">{generateButtonLabel}</p>
+                                <p class="slds-text-body_small slds-text-color_weak">Please wait while we generate your professional quote document...</p>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Action Buttons -->
+                    <div class="slds-p-top_large slds-border_top">
+                        <div class="buttonBar slds-p-top_large">
+                            <lightning-button
+                                label={generateButtonLabel}
+                                variant="brand"
+                                onclick={handleGeneratePdf}
+                                disabled={disableGeneratePdf}
+                                class="generateButton">
+                            </lightning-button>
+                            <!--<lightning-button
+                                label="Send Email"
+                                variant="success"
+                                onclick={handleSendEmail}
+                                disabled={noAttachments}>
+                            </lightning-button>
+                            <lightning-button
+                                label="Cancel"
+                                variant="neutral"
+                                onclick={closeAction}>
+                            </lightning-button>-->
+                        </div>
+                    </div>
+                </lightning-card>
+            </template>
+
+            <!-- Data Not Loaded State -->
+            <template if:false={isDataLoaded}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading quote data..."></lightning-spinner>
+                    <p class="slds-text-align_center slds-m-top_medium">Loading quote information...</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

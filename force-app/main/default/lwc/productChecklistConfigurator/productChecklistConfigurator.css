@@ -1,0 +1,287 @@
+:host {
+    display: block;
+}
+
+/* ===========================================================
+   Header
+=========================================================== */
+
+.pcb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #dddbda;
+    background: #ffffff;
+}
+
+.pcb-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #181818;
+    margin: 0;
+}
+
+.pcb-subtitle {
+    margin-top: .25rem;
+    color: #706e6b;
+    font-size: .85rem;
+}
+
+.pcb-actions {
+    display: flex;
+    gap: .5rem;
+}
+
+/* ===========================================================
+   Search
+=========================================================== */
+
+.pcb-search {
+    padding: 1rem 1.25rem;
+    background: #fafaf9;
+    border-bottom: 1px solid #dddbda;
+}
+
+/* ===========================================================
+   Spinner
+=========================================================== */
+
+.pcb-spinner {
+    min-height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===========================================================
+   Accordion
+=========================================================== */
+
+lightning-accordion-section {
+    margin-bottom: .75rem;
+}
+
+/* ===========================================================
+   Board
+=========================================================== */
+
+.pcb-board {
+
+    display: flex;
+
+    gap: 1rem;
+
+    overflow-x: auto;
+
+    padding: 1rem 0;
+
+    align-items: flex-start;
+
+}
+
+/* ===========================================================
+   Column
+=========================================================== */
+
+.pcb-column {
+
+    min-width: 280px;
+
+    width: 280px;
+
+    background: #f8f9fb;
+
+    border: 1px solid #d8dde6;
+
+    border-radius: 10px;
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+/* ===========================================================
+   Column Header
+=========================================================== */
+
+.pcb-column-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: .75rem 1rem;
+
+    border-bottom: 1px solid #d8dde6;
+
+    background: white;
+
+    border-radius: 10px 10px 0 0;
+
+}
+
+.pcb-column-title {
+
+    font-weight: 700;
+
+    font-size: .95rem;
+
+}
+
+.pcb-count {
+
+    margin-left: .4rem;
+
+    color: #706e6b;
+
+    font-size: .8rem;
+
+}
+
+/* ===========================================================
+   Drop Zone
+=========================================================== */
+
+.pcb-dropzone {
+
+    min-height: 320px;
+
+    padding: .75rem;
+
+    transition: .2s ease;
+
+}
+
+.pcb-dropzone-active {
+
+    background: #edf4ff;
+
+    border: 2px dashed #0176d3;
+
+    border-radius: 8px;
+
+}
+
+/* ===========================================================
+   Empty Bucket
+=========================================================== */
+
+.pcb-empty {
+
+    min-height: 80px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    color: #999;
+
+    border: 2px dashed #d8dde6;
+
+    border-radius: 8px;
+
+    font-size: .85rem;
+
+}
+
+/* ===========================================================
+   Cards
+=========================================================== */
+
+.pcb-card {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: .6rem;
+
+    background: white;
+
+    border: 1px solid #d8dde6;
+
+    border-radius: 8px;
+
+    padding: .7rem .8rem;
+
+    margin-bottom: .6rem;
+
+    cursor: grab;
+
+    transition: .15s ease;
+
+    box-shadow:
+        0 1px 2px rgba(0,0,0,.06);
+
+}
+
+.pcb-card:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,.12);
+
+}
+
+.pcb-card:active {
+
+    cursor: grabbing;
+
+}
+
+.pcb-card-name {
+
+    flex: 1;
+
+    font-size: .88rem;
+
+    word-break: break-word;
+
+}
+
+/* ===========================================================
+   Scrollbar
+=========================================================== */
+
+.pcb-board::-webkit-scrollbar {
+
+    height: 8px;
+
+}
+
+.pcb-board::-webkit-scrollbar-thumb {
+
+    background: #c9c9c9;
+
+    border-radius: 20px;
+
+}
+
+.pcb-board::-webkit-scrollbar-track {
+
+    background: transparent;
+
+}
+
+/* ===========================================================
+   Mobile
+=========================================================== */
+
+@media only screen and (max-width: 900px) {
+
+    .pcb-column {
+
+        min-width: 240px;
+
+        width: 240px;
+
+    }
+
+}

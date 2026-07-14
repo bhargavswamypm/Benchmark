@@ -1,0 +1,208 @@
+<template>
+    <lightning-card title="Product Images" icon-name="doctype:image">
+        <div class="slds-card__body slds-card__body_inner">
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center slds-m-vertical_large">
+                    <lightning-spinner alternative-text="Loading images" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Error Message -->
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-text-align_center slds-m-vertical_medium">
+                    <p>{error}</p>
+                </div>
+            </template>
+
+            <!-- No Images Found -->
+            <template if:true={noImagesFound}>
+                <div class="slds-text-align_center slds-m-vertical_large">
+                    <lightning-icon icon-name="doctype:image" size="large" class="slds-m-bottom_small"></lightning-icon>
+                    <p class="slds-text-heading_small">No Images Found</p>
+                    <p class="slds-text-color_weak">Upload images or attachments to view them here</p>
+                </div>
+            </template>
+
+            <!-- Image Slideshow -->
+            <template if:true={hasImages}>
+                <div class="slideshow-container">
+                    <!-- Image Display Area -->
+                    <div class="document-viewer" onclick={handleImageClick}>
+                        <!-- Image Display -->
+                        <img 
+                            src={currentImage.downloadUrl} 
+                            alt={currentImage.title}
+                            class="document-image"
+                        />
+
+                        <!-- Image Info Overlay -->
+                        <div class="document-info">
+                            <p class="document-title">{currentImage.title}</p>
+                            <p class="document-meta">
+                                {currentImage.fileType} • {formattedFileSize}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Control Panel -->
+                    <div class="controls-container">
+                        <div class="controls">
+                            <!-- Previous Button -->
+                            <lightning-button-icon
+                                icon-name="utility:chevronleft"
+                                variant="border-filled"
+                                alternative-text="Previous"
+                                title="Previous"
+                                onclick={handlePrevious}
+                                disabled={disablePrevious}
+                                class="control-button">
+                            </lightning-button-icon>
+
+                            <!-- Play/Pause Button -->
+                            <lightning-button-icon
+                                icon-name={playPauseIcon}
+                                variant="brand"
+                                alternative-text={playPauseLabel}
+                                title={playPauseLabel}
+                                onclick={handlePlayPause}
+                                class="control-button play-button">
+                            </lightning-button-icon>
+
+                            <!-- Next Button -->
+                            <lightning-button-icon
+                                icon-name="utility:chevronright"
+                                variant="border-filled"
+                                alternative-text="Next"
+                                title="Next"
+                                onclick={handleNext}
+                                disabled={disableNext}
+                                class="control-button">
+                            </lightning-button-icon>
+
+                            <!-- Position Indicator -->
+                            <span class="position-indicator">
+                                {currentPosition}
+                            </span>
+
+                            <!-- Download Button -->
+                            <lightning-button-icon
+                                icon-name="utility:download"
+                                variant="border-filled"
+                                alternative-text="Download"
+                                title="Download"
+                                onclick={handleDownload}
+                                class="control-button">
+                            </lightning-button-icon>
+                        </div>
+                    </div>
+
+                    <!-- Progress Dots -->
+                    <div class="dots-container">
+                        <template for:each={images} for:item="image" for:index="index">
+                            <span 
+                                key={image.documentId}
+                                class={image.dotClass}
+                                data-index={index}
+                                onclick={handleDotClick}>
+                            </span>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+
+    <!-- Full-Screen Modal -->
+    <template if:true={isFullScreenOpen}>
+        <div class="fullscreen-modal-overlay" onclick={handleModalBackgroundClick}>
+            <div class="fullscreen-modal-content">
+                <!-- Close Button -->
+                <button class="fullscreen-close-btn" onclick={closeFullScreen} title="Close (ESC)">
+                    ✕
+                </button>
+
+                <!-- Full Screen Image -->
+                <div class="fullscreen-image-container">
+                    <img 
+                        src={currentImage.downloadUrl} 
+                        alt={currentImage.title}
+                        class="fullscreen-image"
+                    />
+                </div>
+
+                <!-- Image Title -->
+                <div class="fullscreen-info">
+                    <p class="fullscreen-title">{currentImage.title}</p>
+                    <p class="fullscreen-meta">
+                        {currentImage.fileType} • {formattedFileSize} • {currentPosition}
+                    </p>
+                </div>
+
+                <!-- Control Panel for Full Screen -->
+                <div class="fullscreen-controls">
+                    <!-- Previous Button -->
+                    <lightning-button-icon
+                        icon-name="utility:chevronleft"
+                        variant="border-filled"
+                        alternative-text="Previous (← Arrow)"
+                        title="Previous (← Arrow)"
+                        onclick={handleFullScreenPrevious}
+                        disabled={disablePrevious}
+                        class="fullscreen-control-button">
+                    </lightning-button-icon>
+
+                    <!-- Play/Pause Button -->
+                    <lightning-button-icon
+                        icon-name={playPauseIcon}
+                        variant="brand"
+                        alternative-text={playPauseLabel}
+                        title={playPauseLabel}
+                        onclick={handlePlayPause}
+                        class="fullscreen-control-button play-button">
+                    </lightning-button-icon>
+
+                    <!-- Next Button -->
+                    <lightning-button-icon
+                        icon-name="utility:chevronright"
+                        variant="border-filled"
+                        alternative-text="Next (→ Arrow)"
+                        title="Next (→ Arrow)"
+                        onclick={handleFullScreenNext}
+                        disabled={disableNext}
+                        class="fullscreen-control-button">
+                    </lightning-button-icon>
+
+                    <!-- Download Button -->
+                    <lightning-button-icon
+                        icon-name="utility:download"
+                        variant="border-filled"
+                        alternative-text="Download"
+                        title="Download"
+                        onclick={handleDownload}
+                        class="fullscreen-control-button">
+                    </lightning-button-icon>
+                </div>
+
+                <!-- Progress Dots in Full Screen -->
+                <div class="fullscreen-dots-container">
+                    <template for:each={images} for:item="image" for:index="index">
+                        <span 
+                            key={image.documentId}
+                            class={image.dotClass}
+                            data-index={index}
+                            onclick={handleDotClick}>
+                        </span>
+                    </template>
+                </div>
+
+                <!-- Keyboard Hints -->
+                <div class="keyboard-hints">
+                    <span>ESC to close</span>
+                    <span>← → Arrow keys to navigate</span>
+                    <span>SPACE to play/pause</span>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>

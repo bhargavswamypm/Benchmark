@@ -1,0 +1,163 @@
+<template>
+    <lightning-quick-action-panel header="Send WhatsApp Campaign">
+
+        <!-- Loading spinner -->
+        <template if:true={isLoading}>
+            <div class="slds-is-relative slds-m-around_large">
+                <lightning-spinner
+                    alternative-text="Loading"
+                    size="small"
+                    variant="brand">
+                </lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <!-- ── Error banner ──────────────────────────────────── -->
+            <template if:true={errorMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_medium" role="alert">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        alternative-text="Error"
+                        size="x-small"
+                        class="slds-m-right_x-small">
+                    </lightning-icon>
+                    {errorMessage}
+                </div>
+            </template>
+
+            <!-- ── Success banner ─────────────────────────────────── -->
+            <template if:true={successMessage}>
+                <div class="slds-notify slds-notify_alert slds-theme_success slds-m-bottom_medium" role="alert">
+                    <lightning-icon
+                        icon-name="utility:check"
+                        alternative-text="Success"
+                        size="x-small"
+                        class="slds-m-right_x-small">
+                    </lightning-icon>
+                    {successMessage}
+                </div>
+            </template>
+
+            <div class="slds-p-around_medium">
+
+                <!-- ── Campaign field (read-only) ──────────────────── -->
+                <div class="slds-form-element slds-m-bottom_large">
+                    <label class="slds-form-element__label field-label">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        Campaign
+                    </label>
+                    <div class="slds-form-element__control">
+                        <div class="campaign-readonly-box">
+                            <lightning-icon
+                                icon-name="standard:campaign"
+                                size="x-small"
+                                class="slds-m-right_x-small campaign-icon">
+                            </lightning-icon>
+                            <span class="campaign-name">{campaignName}</span>
+                            <span class="slds-badge slds-m-left_small readonly-badge">Auto-selected</span>
+                        </div>
+                    </div>
+                    <p class="slds-form-element__help help-text">
+                        Sending to <strong>{recipientCount}</strong> member(s) with "Yet to be Sent" status.
+                    </p>
+                </div>
+
+                <!-- ── Template picker ────────────────────────────── -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label field-label" for="templateSelect">
+                        <abbr class="slds-required" title="required">*</abbr>
+                        WhatsApp Template
+                    </label>
+                    <div class="slds-form-element__control">
+                        <div class="slds-select_container">
+                            <select
+                                id="templateSelect"
+                                class="slds-select template-select"
+                                onchange={handleTemplateChange}
+                                disabled={isSent}>
+                                <option value="">— Choose a template —</option>
+                                <template for:each={templates} for:item="tpl">
+                                    <option key={tpl.value} value={tpl.value}>{tpl.label}</option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Template preview card ──────────────────────── -->
+                <template if:true={selectedTemplate}>
+                    <div class="preview-card slds-m-bottom_medium">
+                        <div class="preview-header">
+                            <lightning-icon
+                                icon-name="utility:preview"
+                                size="x-small"
+                                class="slds-m-right_x-small">
+                            </lightning-icon>
+                            Template Preview
+                        </div>
+                        <div class="preview-bubble">
+                            <p class="preview-text">{selectedTemplate.previewText}</p>
+                            <p class="preview-meta">
+                                <lightning-icon icon-name="utility:language" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                                {selectedTemplate.languageCode}
+                            </p>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ── Suggested templates chips ──────────────────── -->
+                <template if:false={selectedTemplateName}>
+                    <div class="slds-m-bottom_medium">
+                        <p class="suggestions-label">Suggested templates:</p>
+                        <div class="chips-row">
+                            <template for:each={suggestedTemplates} for:item="sug">
+                                <button
+                                    key={sug.value}
+                                    class="suggestion-chip"
+                                    data-value={sug.value}
+                                    onclick={handleSuggestionClick}>
+                                    <lightning-icon
+                                        icon-name="utility:quick_text"
+                                        size="xx-small"
+                                        class="slds-m-right_xx-small">
+                                    </lightning-icon>
+                                    {sug.label}
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+        </template>
+
+        <!-- ── Footer slot ───────────────────────────────────────── -->
+        <div slot="footer" class="action-footer">
+            <template if:false={isSent}>
+                <lightning-button
+                    label="Cancel"
+                    onclick={handleCancel}
+                    class="slds-m-right_x-small">
+                </lightning-button>
+                <lightning-button
+                    label="Send"
+                    variant="brand"
+                    icon-name="utility:send"
+                    icon-position="left"
+                    onclick={handleSend}
+                    disabled={isSendDisabled}>
+                </lightning-button>
+            </template>
+            <template if:true={isSent}>
+                <lightning-button
+                    label="Close"
+                    variant="brand"
+                    onclick={handleCancel}>
+                </lightning-button>
+            </template>
+        </div>
+
+    </lightning-quick-action-panel>
+</template>

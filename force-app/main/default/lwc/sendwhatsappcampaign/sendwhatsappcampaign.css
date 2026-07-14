@@ -1,0 +1,130 @@
+/* ── Campaign readonly box ──────────────────────────────────────── */
+.campaign-readonly-box {
+    display        : flex;
+    align-items    : center;
+    padding        : 0.5rem 0.75rem;
+    background     : #f3f3f3;
+    border         : 1px solid #dddbda;
+    border-radius  : 0.25rem;
+    color          : #3e3e3c;
+    cursor         : not-allowed;
+}
+
+.campaign-name {
+    font-weight : 500;
+    font-size   : 0.875rem;
+    flex        : 1;
+}
+
+.campaign-icon {
+    opacity : 0.7;
+}
+
+.readonly-badge {
+    font-size      : 0.7rem;
+    background     : #e0e5ee;
+    color          : #54698d;
+    border-radius  : 4px;
+    padding        : 0.1rem 0.4rem;
+    font-weight    : 600;
+    letter-spacing : 0.03em;
+}
+
+/* ── Field labels ────────────────────────────────────────────────── */
+.field-label {
+    font-weight : 600;
+    font-size   : 0.8125rem;
+    color       : #3e3e3c;
+}
+
+.help-text {
+    font-size  : 0.75rem;
+    color      : #706e6b;
+    margin-top : 0.25rem;
+}
+
+/* ── Template select ─────────────────────────────────────────────── */
+.template-select {
+    border-radius : 0.25rem;
+    font-size     : 0.875rem;
+}
+
+/* ── Preview card ────────────────────────────────────────────────── */
+.preview-card {
+    border        : 1px solid #d8e8d8;
+    border-radius : 0.5rem;
+    overflow      : hidden;
+    background    : #f0faf0;
+}
+
+.preview-header {
+    display     : flex;
+    align-items : center;
+    padding     : 0.4rem 0.75rem;
+    background  : #d4edda;
+    font-size   : 0.75rem;
+    font-weight : 700;
+    color       : #155724;
+}
+
+.preview-bubble {
+    padding : 0.75rem;
+}
+
+.preview-text {
+    font-size   : 0.875rem;
+    color       : #2c3e50;
+    white-space : pre-wrap;
+    margin      : 0 0 0.4rem 0;
+    line-height : 1.5;
+}
+
+.preview-meta {
+    font-size  : 0.7rem;
+    color      : #706e6b;
+    display    : flex;
+    align-items: center;
+    margin     : 0;
+}
+
+/* ── Suggestion chips ────────────────────────────────────────────── */
+.suggestions-label {
+    font-size     : 0.75rem;
+    color         : #706e6b;
+    margin-bottom : 0.4rem;
+    font-weight   : 600;
+}
+
+.chips-row {
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : 0.5rem;
+}
+
+.suggestion-chip {
+    display       : inline-flex;
+    align-items   : center;
+    padding       : 0.25rem 0.65rem;
+    background    : #ffffff;
+    border        : 1.5px solid #25d366;
+    border-radius : 2rem;
+    font-size     : 0.75rem;
+    color         : #128c7e;
+    font-weight   : 600;
+    cursor        : pointer;
+    transition    : background 0.15s, color 0.15s;
+    line-height   : 1.4;
+}
+
+.suggestion-chip:hover {
+    background : #25d366;
+    color      : #ffffff;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+.action-footer {
+    display         : flex;
+    justify-content : flex-end;
+    align-items     : center;
+    gap             : 0.5rem;
+}

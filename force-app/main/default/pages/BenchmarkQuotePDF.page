@@ -1,0 +1,526 @@
+<apex:page controller="QuotePdfController"
+    renderAs="pdf"
+    showHeader="false"
+    sidebar="false"
+    applyBodyTag="false"
+    standardStylesheets="false">
+
+<html>
+
+<head>
+
+<style type="text/css">
+
+@page{
+    size:A4;
+    margin:0mm;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    font-size:10pt;
+    color:#222;
+    margin:0;
+    padding:0;
+}
+
+.header img{
+    width:100%;
+    height:auto;
+    display:block;
+}
+
+.footer{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+}
+
+.footer img{
+    width:100%;
+    height:auto;
+    display:block;
+}
+
+.content{
+    padding-left:18mm;
+    padding-right:18mm;
+    padding-top:8mm;
+}
+
+.title{
+    width:90mm;
+    margin:auto;
+    background:#16325C;
+    color:white;
+    text-align:center;
+    font-size:18pt;
+    font-weight:bold;
+    padding:8px 0;
+}
+
+.infoTable{
+    width:100%;
+    margin-top:12px;
+    border-collapse:separate;
+    border-spacing:8px;
+}
+
+.infoBox{
+    border:1px solid #D9D9D9;
+    background:#F8FAFD;
+    padding:10px;
+    vertical-align:top;
+}
+
+.boxTitle{
+    color:#16325C;
+    font-size:12pt;
+    font-weight:bold;
+    padding-bottom:8px;
+}
+
+.label{
+    font-weight:bold;
+}
+
+.billBox{
+    border:1px solid #D9D9D9;
+    background:#FCFCFC;
+    padding:12px;
+    margin-top:10px;
+}
+
+.sectionTitle{
+    color:#16325C;
+    font-size:13pt;
+    font-weight:bold;
+    margin-top:18px;
+    margin-bottom:8px;
+}
+
+.productTable{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:5px;
+}
+
+.productTable th{
+    background:#16325C;
+    color:white;
+    padding:7px;
+    border:1px solid #16325C;
+    font-size:10pt;
+}
+
+.productTable td{
+    border:1px solid #DDDDDD;
+    padding:6px;
+    font-size:9pt;
+}
+
+.center{
+    text-align:center;
+}
+
+.right{
+    text-align:right;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <img src="{!URLFOR($Resource.TopLetterheadImage)}"/>
+</div>
+
+<div class="content">
+
+<div class="title">
+    QUOTATION
+</div>
+
+<table class="infoTable">
+
+<tr>
+
+<td width="50%" class="infoBox">
+
+<div class="boxTitle">
+Quote Information
+</div>
+
+<div>
+<span class="label">Quote Number :</span>
+&nbsp;{!quote.QuoteNumber}
+</div>
+
+<br/>
+
+<div>
+<span class="label">Status :</span>
+&nbsp;{!quote.Status}
+</div>
+
+<br/>
+
+<div>
+<span class="label">Created :</span>
+&nbsp;{!TEXT(DATEVALUE(quote.CreatedDate))}
+</div>
+
+<br/>
+
+<div>
+<span class="label">Valid Until :</span>
+&nbsp;{!quote.ExpirationDate}
+</div>
+
+</td>
+
+<td width="50%" class="infoBox">
+
+<div class="boxTitle">
+Prepared By
+</div>
+
+<div>{!quote.Owner.Name}</div>
+
+<br/>
+
+<div>{!quote.Owner.Email}</div>
+
+<br/>
+
+<div>{!quote.Owner.Phone}</div>
+
+</td>
+
+</tr>
+
+</table>
+
+<div class="billBox">
+
+<div class="boxTitle">
+Bill To
+</div>
+
+<b>{!quote.Account.Name}</b>
+
+<br/><br/>
+
+{!quote.Account.BillingStreet}
+
+<br/>
+
+{!quote.Account.BillingCity},
+{!quote.Account.BillingState}
+
+<br/>
+
+{!quote.Account.BillingPostalCode}
+
+<br/>
+
+{!quote.Account.BillingCountry}
+
+</div>
+
+<div class="sectionTitle">
+Products &amp; Services
+</div>
+
+<table class="productTable">
+
+<thead>
+
+<tr>
+
+<th width="6%">#</th>
+
+<th width="24%">Product</th>
+
+<th width="34%">Description</th>
+
+<th width="10%">Qty</th>
+
+<th width="13%">Unit Price</th>
+
+<th width="13%">Amount</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+<apex:repeat value="{!lineItems}" var="item">
+
+<tr>
+
+<td class="center">
+        {!item.LineNumber}
+</td>
+
+<td>
+    {!item.Product2.Name}
+</td>
+
+<td>
+    {!item.Product2.Description}
+</td>
+
+<td class="right">
+    {!item.Quantity}
+</td>
+
+<td class="right">
+    INR
+    <apex:outputText value="{0,number,#,##0.00}">
+        <apex:param value="{!item.UnitPrice}" />
+    </apex:outputText>
+</td>
+
+<td class="right">
+    INR
+    <apex:outputText value="{0,number,#,##0.00}">
+        <apex:param value="{!item.TotalPrice}" />
+    </apex:outputText>
+</td>
+
+</tr>
+
+</apex:repeat>
+
+</tbody>
+
+</table>
+
+<br/><br/>
+
+<!-- TOTALS -->
+
+<table width="100%">
+
+<tr>
+
+<td width="58%">
+&nbsp;
+</td>
+
+<td width="42%">
+
+<table
+    width="100%"
+    style="border:1px solid #CCCCCC;
+           border-collapse:collapse;
+           background:#F7FAFF;">
+
+<tr>
+
+<td
+    style="padding:8px;
+           font-weight:bold;">
+Subtotal
+</td>
+
+<td
+    align="right"
+    style="padding:8px;">
+
+INR
+
+<apex:outputText value="{0,number,#,##0.00}">
+    <apex:param value="{!subtotal}" />
+</apex:outputText>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td
+    style="padding:8px;
+           font-weight:bold;">
+Tax
+</td>
+
+<td
+    align="right"
+    style="padding:8px;">
+
+INR
+
+<apex:outputText value="{0,number,#,##0.00}">
+    <apex:param value="{!tax}" />
+</apex:outputText>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td colspan="2">
+<hr/>
+</td>
+
+</tr>
+
+<tr
+style="background:#E9F2FF;">
+
+<td
+style="padding:10px;
+font-size:11pt;
+font-weight:bold;
+color:#16325C;">
+
+TOTAL
+
+</td>
+
+<td
+align="right"
+style="padding:10px;
+font-size:11pt;
+font-weight:bold;
+color:#16325C;">
+
+INR
+
+<apex:outputText value="{0,number,#,##0.00}">
+    <apex:param value="{!grandTotal}" />
+</apex:outputText>
+
+</td>
+
+</tr>
+
+</table>
+
+</td>
+
+</tr>
+
+</table>
+
+<br/><br/>
+
+<!-- TERMS -->
+
+<div class="sectionTitle">
+
+Terms &amp; Conditions
+
+</div>
+
+<table width="100%">
+
+<tr>
+
+<td>
+
+<ol style="margin-top:0;padding-left:18px;">
+
+<li>
+Quotation is valid until the expiry date.
+</li>
+
+<li>
+Prices are exclusive of freight unless mentioned.
+</li>
+
+<li>
+Taxes are applicable as per Government rules.
+</li>
+
+<li>
+Payment terms shall be mutually agreed.
+</li>
+
+<li>
+Goods once sold cannot be returned.
+</li>
+
+</ol>
+
+</td>
+
+</tr>
+
+</table>
+
+<br/><br/>
+
+<!-- SIGNATURE -->
+
+<table width="100%">
+
+<tr>
+
+<td width="50%">
+
+<b>
+Prepared By
+</b>
+
+</td>
+
+<td width="50%" align="right">
+
+<b>
+Accepted By
+</b>
+
+</td>
+
+</tr>
+
+<tr>
+
+<td>
+
+<br/><br/><br/>
+
+<hr/>
+
+{!quote.Owner.Name}
+
+</td>
+
+<td align="right">
+
+<br/><br/><br/>
+
+<hr/>
+
+Customer Signature
+
+</td>
+
+</tr>
+
+</table>
+
+</div>
+
+<!-- FOOTER -->
+
+<div class="footer">
+
+<img src="{!URLFOR($Resource.BottomLetterheadImage)}"/>
+
+</div>
+
+</body>
+
+</html>
+
+</apex:page>

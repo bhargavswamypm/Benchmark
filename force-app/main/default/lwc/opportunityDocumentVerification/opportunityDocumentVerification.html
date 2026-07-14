@@ -1,0 +1,416 @@
+<template>
+    <lightning-card title="Document Verification">
+
+        <template if:true={loadingContacts}>
+            <lightning-spinner size="medium"></lightning-spinner>
+        </template>
+
+        <template if:false={loadingContacts}>
+
+            <!-- Landing view: shown until a contact is selected -->
+            <template if:false={hasSelectedContact}>
+
+                <div class="adv-status-section">
+
+                    <h3 class="adv-section-title">Applicant Document Status</h3>
+
+                    <template if:true={loadingStatus}>
+                        <lightning-spinner size="small"></lightning-spinner>
+                    </template>
+
+                    <template if:false={loadingStatus}>
+
+                        <template if:true={hasStatusContacts}>
+
+                            <table class="adv-status-table">
+                                <thead>
+                                    <tr>
+                                        <th>Contact</th>
+                                        <th>Status</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={statusContacts} for:item="contact">
+                                        <tr key={contact.contactId} class={contact.rowClass}>
+                                            <td>
+                                                <a
+                                                    href="#"
+                                                    data-contact-id={contact.contactId}
+                                                    class="adv-status-contact-link"
+                                                    onclick={handleStatusRowClick}>
+                                                    {contact.contactName}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <lightning-icon
+                                                    icon-name={contact.iconName}
+                                                    variant={contact.iconVariant}
+                                                    size="small"
+                                                    title={contact.statusLabel}>
+                                                </lightning-icon>
+                                                <span class="adv-status-label">{contact.statusLabel}</span>
+                                            </td>
+                                            <td class="adv-status-detail">{contact.detail}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+
+                        </template>
+
+                        <template if:false={hasStatusContacts}>
+                            <div class="adv-empty">
+                                No contacts found for this account.
+                            </div>
+                        </template>
+
+                    </template>
+
+                </div>
+
+                <div class="adv-contact-selector">
+
+                    <template if:true={hasContactOptions}>
+                        <lightning-combobox
+                            label="Select Contact"
+                            placeholder="Choose a contact to review documents"
+                            value={selectedContactId}
+                            options={contactOptions}
+                            onchange={handleContactChange}>
+                        </lightning-combobox>
+                    </template>
+
+                    <template if:false={hasContactOptions}>
+                        <div class="adv-empty">
+                            No Contacts found on this Opportunity's Account.
+                        </div>
+                    </template>
+
+                </div>
+
+            </template>
+
+            <!-- Checklist view: shown once a contact is selected -->
+            <template if:true={hasSelectedContact}>
+
+                <div class="adv-checklist-header">
+                    <span class="adv-checklist-header-label">Reviewing documents for:</span>
+                    <span class="adv-checklist-header-name">{selectedContactName}</span>
+                    <lightning-button
+                        label="Change Contact"
+                        variant="base"
+                        onclick={handleChangeContact}>
+                    </lightning-button>
+                </div>
+
+                <div class="adv-toolbar-top">
+                                        <lightning-button
+                        variant="brand"
+                        label="Save"
+                        onclick={handleSave}
+                        disabled={saveDisabled}>
+                    </lightning-button>
+                    <lightning-button
+                        label="Submit"
+                        variant="destructive-text"
+                        onclick={handleSubmit}
+                        disabled={loading}>
+                    </lightning-button>
+                                        <lightning-button
+                        label="Cancel"
+                        variant="base"
+                        onclick={handleCancel}
+                        disabled={loading}>
+                    </lightning-button>
+
+                </div>
+
+                <div class="adv-checklist-wrapper">
+
+                    <template if:true={loading}>
+                        <lightning-spinner size="medium"></lightning-spinner>
+                    </template>
+
+                    <template if:false={loading}>
+
+                        <template if:true={hasOpportunities}>
+
+                            <template for:each={opportunities} for:item="opp">
+                                <div key={opp.opportunityId} class="adv-opportunity">
+
+                                    <h2 class="adv-opp-title">
+                                        {opp.opportunityName}
+                                        <span class="adv-stage-badge">{opp.stageName}</span>
+                                    </h2>
+
+                                    <template for:each={opp.categories} for:item="category">
+                                        <div key={category.categoryName} class="adv-category">
+
+                                            <h3 class="adv-category-title">{category.categoryName}</h3>
+
+                                            <div class="adv-blocks">
+
+                                                <!-- Mandatory Block -->
+                                                <template if:true={category.hasMandatory}>
+                                                    <div class="adv-block adv-block-mandatory">
+                                                        <div class="adv-block-header">
+                                                            <lightning-icon icon-name="utility:priority" size="x-small"></lightning-icon>
+                                                            <span>Mandatory</span>
+                                                        </div>
+                                                        <div class="adv-block-body">
+                                                            <template for:each={category.mandatory} for:item="doc">
+                                                                <div key={doc.applicantChecklistId} class="adv-doc-row">
+                                                                    <div class="adv-doc-name">{doc.documentName}</div>
+                                                                    <div class="adv-doc-controls">
+                                                                        <lightning-combobox
+                                                                            variant="label-hidden"
+                                                                            value={doc.status}
+                                                                            options={statusOptions}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onchange={handleStatusChange}>
+                                                                        </lightning-combobox>
+                                                                        <lightning-input
+                                                                            variant="label-hidden"
+                                                                            placeholder="Remarks"
+                                                                            value={doc.remarks}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onchange={handleRemarksChange}>
+                                                                        </lightning-input>
+                                                                    </div>
+                                                                    <div class="adv-doc-upload">
+                                                                        <lightning-file-upload
+                                                                            label="Upload"
+                                                                            name="fileUpload"
+                                                                            record-id={doc.applicantChecklistId}
+                                                                            accept={acceptedFormats}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onuploadfinished={handleUploadFinished}
+                                                                            multiple>
+                                                                        </lightning-file-upload>
+                                                                        <template if:true={doc.hasFiles}>
+                                                                            <ul class="adv-file-list">
+                                                                                <template for:each={doc.files} for:item="file">
+                                                                                    <li key={file.contentDocumentId} class="adv-file-pill">
+                                                                                        <a
+                                                                                            href="#"
+                                                                                            class="adv-file-link"
+                                                                                            data-doc-id={file.contentDocumentId}
+                                                                                            title="Preview file"
+                                                                                            onclick={handlePreviewFile}>
+                                                                                            <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                            <span class="adv-file-name">{file.fileName}</span>
+                                                                                        </a>
+                                                                                        <lightning-button-icon
+                                                                                            icon-name="utility:close"
+                                                                                            variant="bare"
+                                                                                            size="xx-small"
+                                                                                            alternative-text="Remove file"
+                                                                                            data-doc-id={file.contentDocumentId}
+                                                                                            data-item-id={doc.applicantChecklistId}
+                                                                                            data-file-name={file.fileName}
+                                                                                            onclick={handleDeleteFile}>
+                                                                                        </lightning-button-icon>
+                                                                                    </li>
+                                                                                </template>
+                                                                            </ul>
+                                                                        </template>
+                                                                    </div>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+
+                                                <!-- Any-One Group Blocks -->
+                                                <template for:each={category.anyOneGroups} for:item="group">
+                                                    <div key={group.groupKey} class="adv-block adv-block-anyone">
+                                                        <div class="adv-block-header">
+                                                            <lightning-icon icon-name="utility:choice" size="x-small"></lightning-icon>
+                                                            <span>{group.groupLabel}</span>
+                                                            <span class="adv-hint">— any one required</span>
+                                                        </div>
+                                                        <div class="adv-block-body">
+                                                            <template for:each={group.documents} for:item="doc">
+                                                                <div key={doc.applicantChecklistId} class="adv-doc-row">
+                                                                    <div class="adv-doc-name">{doc.documentName}</div>
+                                                                    <div class="adv-doc-controls">
+                                                                        <lightning-combobox
+                                                                            variant="label-hidden"
+                                                                            value={doc.status}
+                                                                            options={statusOptions}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onchange={handleStatusChange}>
+                                                                        </lightning-combobox>
+                                                                        <lightning-input
+                                                                            variant="label-hidden"
+                                                                            placeholder="Remarks"
+                                                                            value={doc.remarks}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onchange={handleRemarksChange}>
+                                                                        </lightning-input>
+                                                                    </div>
+                                                                    <div class="adv-doc-upload">
+                                                                        <lightning-file-upload
+                                                                            label="Upload"
+                                                                            name="fileUpload"
+                                                                            record-id={doc.applicantChecklistId}
+                                                                            accept={acceptedFormats}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onuploadfinished={handleUploadFinished}
+                                                                            multiple>
+                                                                        </lightning-file-upload>
+                                                                        <template if:true={doc.hasFiles}>
+                                                                            <ul class="adv-file-list">
+                                                                                <template for:each={doc.files} for:item="file">
+                                                                                    <li key={file.contentDocumentId} class="adv-file-pill">
+                                                                                        <a
+                                                                                            href="#"
+                                                                                            class="adv-file-link"
+                                                                                            data-doc-id={file.contentDocumentId}
+                                                                                            title="Preview file"
+                                                                                            onclick={handlePreviewFile}>
+                                                                                            <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                            <span class="adv-file-name">{file.fileName}</span>
+                                                                                        </a>
+                                                                                        <lightning-button-icon
+                                                                                            icon-name="utility:close"
+                                                                                            variant="bare"
+                                                                                            size="xx-small"
+                                                                                            alternative-text="Remove file"
+                                                                                            data-doc-id={file.contentDocumentId}
+                                                                                            data-item-id={doc.applicantChecklistId}
+                                                                                            data-file-name={file.fileName}
+                                                                                            onclick={handleDeleteFile}>
+                                                                                        </lightning-button-icon>
+                                                                                    </li>
+                                                                                </template>
+                                                                            </ul>
+                                                                        </template>
+                                                                    </div>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+
+                                                <!-- Optional Block -->
+                                                <template if:true={category.hasOptional}>
+                                                    <div class="adv-block adv-block-optional">
+                                                        <div class="adv-block-header">
+                                                            <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                                                            <span>Optional</span>
+                                                        </div>
+                                                        <div class="adv-block-body">
+                                                            <template for:each={category.optional} for:item="doc">
+                                                                <div key={doc.applicantChecklistId} class="adv-doc-row">
+                                                                    <div class="adv-doc-name">{doc.documentName}</div>
+                                                                    <div class="adv-doc-controls">
+                                                                        <lightning-combobox
+                                                                            variant="label-hidden"
+                                                                            value={doc.status}
+                                                                            options={statusOptions}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onchange={handleStatusChange}>
+                                                                        </lightning-combobox>
+                                                                        <lightning-input
+                                                                            variant="label-hidden"
+                                                                            placeholder="Remarks"
+                                                                            value={doc.remarks}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onchange={handleRemarksChange}>
+                                                                        </lightning-input>
+                                                                    </div>
+                                                                    <div class="adv-doc-upload">
+                                                                        <lightning-file-upload
+                                                                            label="Upload"
+                                                                            name="fileUpload"
+                                                                            record-id={doc.applicantChecklistId}
+                                                                            accept={acceptedFormats}
+                                                                            data-item-id={doc.applicantChecklistId}
+                                                                            onuploadfinished={handleUploadFinished}
+                                                                            multiple>
+                                                                        </lightning-file-upload>
+                                                                        <template if:true={doc.hasFiles}>
+                                                                            <ul class="adv-file-list">
+                                                                                <template for:each={doc.files} for:item="file">
+                                                                                    <li key={file.contentDocumentId} class="adv-file-pill">
+                                                                                        <a
+                                                                                            href="#"
+                                                                                            class="adv-file-link"
+                                                                                            data-doc-id={file.contentDocumentId}
+                                                                                            title="Preview file"
+                                                                                            onclick={handlePreviewFile}>
+                                                                                            <lightning-icon icon-name="doctype:attachment" size="xx-small"></lightning-icon>
+                                                                                            <span class="adv-file-name">{file.fileName}</span>
+                                                                                        </a>
+                                                                                        <lightning-button-icon
+                                                                                            icon-name="utility:close"
+                                                                                            variant="bare"
+                                                                                            size="xx-small"
+                                                                                            alternative-text="Remove file"
+                                                                                            data-doc-id={file.contentDocumentId}
+                                                                                            data-item-id={doc.applicantChecklistId}
+                                                                                            data-file-name={file.fileName}
+                                                                                            onclick={handleDeleteFile}>
+                                                                                        </lightning-button-icon>
+                                                                                    </li>
+                                                                                </template>
+                                                                            </ul>
+                                                                        </template>
+                                                                    </div>
+                                                                </div>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+
+                                            </div>
+
+                                        </div>
+                                    </template>
+
+                                </div>
+                            </template>
+
+                        </template>
+
+                        <template if:false={hasOpportunities}>
+                            <div class="adv-empty">
+                                No document requirements found for this contact on this Opportunity.
+                            </div>
+                        </template>
+
+                    </template>
+
+                </div>
+
+            </template>
+
+        </template>
+
+        <template if:true={hasSelectedContact}>
+            <div slot="footer" class="adv-footer">
+                                <lightning-button
+                    variant="brand"
+                    label="Save"
+                    onclick={handleSave}
+                    disabled={saveDisabled}>
+                </lightning-button>
+                <lightning-button
+                    label="Submit"
+                    variant="destructive-text"
+                    onclick={handleSubmit}
+                    disabled={loading}>
+                </lightning-button>
+                <lightning-button
+                    label="Cancel"
+                    variant="base"
+                    onclick={handleCancel}
+                    disabled={loading}>
+                </lightning-button>
+            </div>
+        </template>
+
+    </lightning-card>
+</template>

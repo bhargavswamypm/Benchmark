@@ -1,0 +1,398 @@
+<template>
+    <div class={rootClass}>
+
+        <!-- ── Fullscreen backdrop — click outside to dismiss ─────────── -->
+        <template if:true={isFullScreen}>
+            <div class="wa-backdrop" onclick={toggleFullScreen}></div>
+        </template>
+
+        <!-- ── Panel ──────────────────────────────────────────────────── -->
+        <div class={panelClass}>
+
+            <!-- ── Header ─────────────────────────────────────────────── -->
+            <div class="wa-header">
+                <div class="wa-header-avatar">
+                    <span class="wa-avatar-icon">💬</span>
+                </div>
+                <div class="wa-header-info">
+                    <div class="wa-header-name">{headerLabel}</div>
+                    <div class="wa-header-phone">{phoneNumber}</div>
+                </div>
+                <div class="wa-header-actions">
+                    <div class="wa-window-badge" title={windowBadgeTitle}>
+                        <span class={windowDotClass}></span>
+                        <span class="wa-window-text">{windowLabel}</span>
+                    </div>
+                    <!-- Refresh -->
+                    <button class="wa-icon-btn" onclick={handleRefresh} title="Refresh" disabled={isRefreshing}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                    </button>
+
+<!-- Multi delete -->
+<button class="wa-icon-btn"
+        onclick={toggleSelectionMode}
+        title="Delete for me">
+    🗑️
+</button>
+                    <!-- Fullscreen toggle -->
+                    <button class="wa-icon-btn" onclick={toggleFullScreen} title={fullScreenTitle}>
+                        <template if:false={isFullScreen}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="15 3 21 3 21 9"></polyline>
+                                <polyline points="9 21 3 21 3 15"></polyline>
+                                <line x1="21" y1="3" x2="14" y2="10"></line>
+                                <line x1="3" y1="21" x2="10" y2="14"></line>
+                            </svg>
+                        </template>
+                        <template if:true={isFullScreen}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 14 10 14 10 20"></polyline>
+                                <polyline points="20 10 14 10 14 4"></polyline>
+                                <line x1="10" y1="14" x2="3" y2="21"></line>
+                                <line x1="21" y1="3" x2="14" y2="10"></line>
+                            </svg>
+                        </template>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Messages ───────────────────────────────────────────── -->
+            <div class="wa-messages" onscroll={handleMessagesScroll}>
+                <template if:true={hasMessages}>
+                    <template for:each={formattedMessages} for:item="msg">
+
+                        <template if:true={msg.isSeparator}>
+                            <div key={msg.id} class="wa-date-sep">
+                                <span class="wa-date-sep-label">{msg.dateLabel}</span>
+                            </div>
+                        </template>
+
+                        <template if:false={msg.isSeparator}>
+<div key={msg.id} class={msg.wrapClass}>
+
+    <template if:true={selectionMode}>
+
+        <input type="checkbox"
+               class="wa-msg-checkbox"
+               data-id={msg.id}
+               onchange={handleMessageSelection} />
+
+    </template>
+
+
+                            <div class={msg.bubbleClass}>
+
+                                <!-- Media icon label (not for location) -->
+                                <template if:true={msg.isMedia}>
+                                    <div class="wa-media-label">
+                                        <!--<span class="wa-media-icon">{msg.mediaIcon}</span>
+                                        <span class="wa-media-type">{msg.mediaTypeLabel}</span>-->
+                                    </div>
+                                </template>
+
+                                <!-- Files -->
+                                <template if:true={msg.hasFiles}>
+                                    <template for:each={msg.files} for:item="file">
+                                        <div key={file.id} class="wa-file-wrap">
+
+                                            <!-- Image -->
+                                            <template if:true={file.isImage}>
+                                                <a href="#"
+                                                   class="wa-img-link"
+                                                   data-doc-id={file.contentDocumentId}
+                                                   data-file-type={file.fileType}
+                                                   data-version-id={file.id}
+                                                   onclick={handleFilePreview}>
+                                                    <img src={file.thumbnailUrl} alt={file.title} class="wa-img" />
+                                                    <div class="wa-img-overlay"><span>&#128269;</span></div>
+                                                </a>
+                                            </template>
+
+                                            <!-- Audio -->
+                                            <template if:true={file.isAudio}>
+                                                <div class="wa-audio-player">
+                                                    <span class="wa-audio-icon">🎵</span>
+                                                    <audio controls class="wa-audio">
+                                                        <source src={file.downloadUrl} type={file.mimeType} />
+                                                    </audio>
+                                                </div>
+                                            </template>
+
+                                            <!-- Video -->
+                                            <template if:true={file.isVideo}>
+                                                <div class="wa-video-wrap">
+                                                    <video controls class="wa-video">
+                                                        <source src={file.downloadUrl} type={file.mimeType} />
+                                                    </video>
+                                                </div>
+                                            </template>
+
+                                            <!-- Sticker -->
+                                            <template if:true={file.isSticker}>
+                                                <div class="wa-sticker-wrap">
+                                                    <img src={file.downloadUrl} alt="Sticker" class="wa-sticker" />
+                                                </div>
+                                            </template>
+
+                                            <!-- Document -->
+                                            <template if:true={file.isDocument}>
+                                                <a href="#"
+                                                   class="wa-file-chip"
+                                                   data-doc-id={file.contentDocumentId}
+                                                   data-file-type={file.fileType}
+                                                   data-version-id={file.id}
+                                                   onclick={handleFilePreview}>
+                                                    <span class="wa-file-chip-icon">📄</span>
+                                                    <div class="wa-file-chip-info">
+                                                        <span class="wa-file-chip-name">{file.title}</span>
+                                                        <span class="wa-file-chip-size">{file.size}</span>
+                                                    </div>
+                                                    <span class="wa-file-chip-arrow">↗</span>
+                                                </a>
+                                            </template>
+
+                                        </div>
+                                    </template>
+                                </template>
+
+                                <!-- Location -->
+                                <template if:true={msg.isLocation}>
+                                    <div class="wa-location">
+                                        <div class="wa-location-icon">📍</div>
+                                        <div class="wa-location-info">
+                                            <template if:true={msg.locationName}>
+                                                <p class="wa-location-name">{msg.locationName}</p>
+                                            </template>
+                                            <template if:true={msg.locationAddress}>
+                                                <p class="wa-location-address">{msg.locationAddress}</p>
+                                            </template>
+                                            <a href={msg.locationMapUrl}
+                                               target="_blank"
+                                               class="wa-location-link">
+                                                View on Google Maps ↗
+                                            </a>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <!-- Message body text -->
+<template if:true={msg.body}>
+    <lightning-formatted-rich-text
+        class="wa-bubble-text"
+        value={msg.bodyWithLinks}>
+    </lightning-formatted-rich-text>
+</template>
+
+<!-- Footer: time + status -->
+<div class="wa-bubble-footer">
+
+    <span class="wa-bubble-time">
+        {msg.formattedTime}
+    </span>
+
+    <template if:true={msg.showStatus}>
+
+        <span class={msg.statusClass}
+              title={msg.status}>
+
+            {msg.statusIcon}
+
+        </span>
+
+   <!--     <lightning-button-menu
+            alternative-text="Message actions"
+            icon-size="xx-small"
+            menu-alignment="right"
+            class="wa-msg-menu">
+
+            <lightning-menu-item
+                label="Delete for me"
+                value={msg.id}
+                onclick={handleDeleteForMe}>
+            </lightning-menu-item> 
+
+        </lightning-button-menu>-->
+
+    </template>
+
+</div>
+
+                            </div>
+                        </div>
+                    </template>
+                </template>
+                </template>
+
+
+                <template if:false={hasMessages}>
+                    <div class="wa-empty">
+                        <div class="wa-empty-icon">💬</div>
+                        <p class="wa-empty-title">No messages yet</p>
+                        <p class="wa-empty-sub">Send a message or wait for the customer to reach out</p>
+                    </div>
+                </template>
+            </div>
+
+<template if:true={selectionMode}>
+
+    <div class="wa-selection-bar">
+
+        <button class="wa-cancel-selection-btn"
+                onclick={toggleSelectionMode}
+                title="Cancel">
+            ✕ Cancel
+        </button>
+
+        <span>
+            {selectedMessageIds.length} selected
+        </span>
+
+        <button class="wa-delete-selected-btn"
+                onclick={handleDeleteSelected}>
+
+            Delete for me
+
+        </button>
+
+    </div>
+
+</template>
+
+
+            <!-- ── Composer ───────────────────────────────────────────── -->
+            <div class="wa-composer">
+
+                <!-- Tab toggles -->
+                <div class="wa-tabs">
+                    <button class={freeFormTabClass} onclick={switchToFreeForm} disabled={windowClosed}>
+                        <span class="wa-tab-dot" style={freeFormDotStyle}></span>
+                        Free-form
+                        <template if:true={windowClosed}>
+                            <span class="wa-tab-lock">🔒</span>
+                        </template>
+                    </button>
+                    <button class={templateTabClass} onclick={switchToTemplate}>
+                        <span class="wa-tab-dot wa-tab-dot--tpl"></span>
+                        Template
+                        <span class="wa-tab-always">always on</span>
+                    </button>
+                </div>
+
+                <!-- Free-form panel -->
+                <template if:true={isFreeFormActive}>
+                    <div class="wa-input-panel">
+                        <template if:true={windowClosed}>
+                            <div class="wa-window-warning">
+                                ⏰ The 24-hour messaging window has closed. Switch to a template to continue.
+                            </div>
+                        </template>
+
+                        <!-- Attachment preview -->
+                        <template if:true={attachedFile}>
+                            <div class="wa-attach-preview">
+                                <span class="wa-attach-preview-icon">{attachedFileIcon}</span>
+                                <span class="wa-attach-preview-name">{attachedFileName}</span>
+                                <button class="wa-attach-preview-remove" onclick={handleRemoveAttachment} title="Remove">✕</button>
+                            </div>
+                        </template>
+
+                        <div class="wa-input-row">
+                            <!-- Attachment button -->
+                            <button class="wa-attach-btn" onclick={handleAttachClick} disabled={windowClosed} title="Attach file">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                                </svg>
+                            </button>
+                            <!-- Hidden file input -->
+                            <input type="file"
+                            class="wa-file-input"
+                            accept="image/jpeg,image/png,video/mp4,video/3gpp,audio/aac,audio/mp4,audio/mpeg,audio/amr,audio/ogg,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                            onchange={handleFileSelected} />
+                            <textarea
+                                class="wa-textarea"
+                                placeholder="Type your message..."
+                                value={messageText}
+                                onchange={handleMessageChange}
+                                disabled={windowClosed}
+                                rows="3"
+                                maxlength="4096"
+                            ></textarea>
+                            <button
+                                class="wa-send-btn"
+                                onclick={handleSendFreeForm}
+                                disabled={sendFreeFormDisabled}
+                                title="Send message">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="wa-input-hint">
+                            <span class={windowTimerClass}>{windowTimeRemaining}</span>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Template panel -->
+                <!-- Template panel -->
+<template if:true={isTemplateActive}>
+    <div class="wa-input-panel">
+<template if:true={selectedTemplate}>
+    <div class="wa-template-close-row">
+
+    </div>
+</template>
+        <div class="wa-template-select-wrap">
+                            <select class="wa-template-select" onchange={handleTemplateChange} value={selectedTemplate}>
+                                <option value="">— Select an approved template —</option>
+                                <template for:each={templateOptions} for:item="tpl">
+                                    <option key={tpl.value} value={tpl.value}>{tpl.label}</option>
+                                </template>
+                            </select>
+                        </div>
+                        <template if:true={selectedTemplate}>
+<div class="wa-template-preview">
+
+    <div class="wa-template-preview-header">
+
+        <p class="wa-template-preview-label">
+            Preview
+        </p>
+
+        <button class="wa-template-close-btn"
+                onclick={handleClearTemplate}
+                title="Clear selected template">
+            ✕
+        </button>
+
+    </div>
+
+    <p class="wa-template-preview-text">
+        {templatePreviewText}
+    </p>
+
+</div>
+                        </template>
+                        <div class="wa-input-row wa-input-row--tpl">
+                            <button
+                                class="wa-send-btn wa-send-btn--tpl"
+                                onclick={handleSendTemplate}
+                                disabled={sendTemplateDisabled}
+                                title="Send template">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                </svg>
+                                Send Template
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+
+        </div><!-- end wa-panel -->
+    </div><!-- end wa-root -->
+</template>

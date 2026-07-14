@@ -1,0 +1,210 @@
+<template>
+
+    <lightning-card>
+
+        <!-- Header -->
+        <div class="pcb-header">
+
+            <div>
+                <h1 class="pcb-title">
+                    Checklist Builder - {productName}</h1>
+<p class="pcb-subtitle">Configure product document requirements</p>
+            </div>
+
+            <div class="pcb-actions">
+
+                <lightning-button
+                    label="Cancel"
+                    onclick={handleCancel}>
+                </lightning-button>
+
+                <lightning-button
+                    variant="brand"
+                    label="Save"
+                    onclick={handleSave}
+                    disabled={saveDisabled}>
+                </lightning-button>
+
+            </div>
+
+        </div>
+
+        <!-- Search -->
+
+        <div class="pcb-search">
+
+            <lightning-input
+                type="search"
+                variant="label-hidden"
+                placeholder="Search documents..."
+                value={searchKey}
+                onchange={handleSearch}>
+            </lightning-input>
+
+        </div>
+
+        <!-- Spinner -->
+
+        <template if:true={loading}>
+
+            <div class="pcb-spinner">
+
+                <lightning-spinner
+                    size="medium">
+                </lightning-spinner>
+
+            </div>
+
+        </template>
+
+        <!-- Categories -->
+
+        <template if:false={loading}>
+
+            <lightning-accordion
+                allow-multiple-sections-open
+                active-section-name={activeSections}>
+
+                <template 
+                for:each={filteredCategories}
+                    for:item="category">
+
+                    <lightning-accordion-section
+                        key={category.categoryName}
+                        name={category.categoryName}
+                        label={category.categoryName}>
+
+                        <!-- Kanban -->
+
+                        <div class="pcb-board">
+
+                            <template
+                                for:each={category.buckets}
+                                for:item="bucket">
+
+                                <div
+                                    key={bucket.bucketId}
+                                    class="pcb-column">
+
+                                    <!-- Column Header -->
+
+                                    <div class="pcb-column-header">
+
+                                        <div>
+
+                                            <span class="pcb-column-title">
+
+                                                {bucket.title}
+
+                                            </span>
+
+                                            <span class="pcb-count">
+
+                                                ({bucket.documents.length})
+
+                                            </span>
+
+                                        </div>
+
+                                        <div class="pcb-column-actions">
+
+                                            <template if:true={bucket.showAddButton}>
+
+                                                <lightning-button-icon
+                                                    icon-name="utility:add"
+                                                    alternative-text="Add Group"
+                                                    title="Add Group"
+                                                    variant="border-filled"
+                                                    data-category={category.categoryName}
+                                                    onclick={handleAddGroup}>
+                                                </lightning-button-icon>
+
+                                            </template>
+
+                                            <template if:true={bucket.showDeleteButton}>
+
+                                                <lightning-button-icon
+                                                    icon-name="utility:delete"
+                                                    alternative-text="Delete Group"
+                                                    title="Delete Group"
+                                                    variant="border-filled"
+                                                    data-category={category.categoryName}
+                                                    data-bucket={bucket.bucketKey}
+                                                    onclick={handleDeleteGroup}>
+                                                </lightning-button-icon>
+
+                                            </template>
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- Drop Zone -->
+
+<div
+    class="pcb-dropzone"
+    data-category={category.categoryName}
+    data-bucket={bucket.bucketKey}
+    ondragover={handleDragOver}
+    ondrop={handleDrop}
+    ondragenter={handleDragEnter}
+    ondragleave={handleDragLeave}>
+
+                                        <template
+                                            for:each={bucket.documents}
+                                            for:item="doc">
+
+                                            <div
+                                                key={doc.documentId}
+                                                class="pcb-card"
+                                                draggable="true"
+                                                data-document-id={doc.documentId}
+                                                data-category={category.categoryName}
+                                                data-bucket={bucket.bucketKey}
+                                                ondragstart={handleDragStart}>
+
+                                                <lightning-icon
+                                                    icon-name="doctype:attachment"
+                                                    size="small">
+                                                </lightning-icon>
+
+                                                <span class="pcb-card-name">
+
+                                                    {doc.documentName}
+
+                                                </span>
+
+                                            </div>
+
+                                        </template>
+
+                                        <template
+                                            if:false={bucket.documents.length}>
+
+                                            <div class="pcb-empty">
+
+                                                Drop documents here
+
+                                            </div>
+
+                                        </template>
+
+                                    </div>
+
+                                </div>
+
+                            </template>
+
+                        </div>
+
+                    </lightning-accordion-section>
+
+                </template>
+
+            </lightning-accordion>
+
+        </template>
+
+    </lightning-card>
+
+</template>

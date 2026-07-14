@@ -1,0 +1,415 @@
+:host {
+    display: block;
+    padding: 0 1.25rem;
+}
+
+/* ===========================================================
+   Status Table (landing view, before contact selection)
+=========================================================== */
+
+.adv-status-section {
+    padding: .75rem 0 1rem;
+}
+
+.adv-section-title {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #444;
+    margin-bottom: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.adv-status-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.adv-status-table th {
+    text-align: left;
+    padding: .5rem .75rem;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05rem;
+    color: #706e6b;
+    border-bottom: 2px solid #dddbda;
+}
+
+.adv-status-table td {
+    padding: .75rem;
+    border-bottom: 1px solid #f3f2f2;
+    vertical-align: middle;
+}
+
+.adv-status-row-complete td {
+    background-color: #f3fdf5;
+}
+
+.adv-status-row-incomplete td {
+    background-color: #fef6f6;
+}
+
+.adv-status-contact-link {
+    color: #0176d3;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.adv-status-contact-link:hover,
+.adv-status-contact-link:focus {
+    text-decoration: underline;
+}
+
+.adv-status-label {
+    margin-left: .375rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.adv-status-detail {
+    color: #706e6b;
+    font-size: .8125rem;
+}
+
+/* ===========================================================
+   Contact Selector
+=========================================================== */
+
+.adv-contact-selector {
+    padding: .75rem 0 1.25rem;
+    max-width: 420px;
+}
+
+/* ===========================================================
+   Checklist Header / Footer
+=========================================================== */
+
+.adv-checklist-header {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem 0 1rem;
+    flex-wrap: wrap;
+}
+
+.adv-checklist-header-label {
+    font-size: .85rem;
+    color: #706e6b;
+}
+
+.adv-checklist-header-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #181818;
+    margin-right: auto;
+}
+
+.adv-toolbar-top {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #dddbda;
+    margin-bottom: -1px;
+}
+
+.adv-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+}
+
+.adv-checklist-wrapper {
+    border-top: 1px solid #dddbda;
+    padding-top: 1rem;
+}
+
+/* ===========================================================
+   Opportunity Section
+=========================================================== */
+
+.adv-opportunity {
+    margin-bottom: 1.5rem;
+    padding: 0;
+}
+
+.adv-opp-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #181818;
+    margin-bottom: 1rem;
+    padding-bottom: .6rem;
+    border-bottom: 2px solid #dddbda;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.adv-stage-badge {
+    font-size: .7rem;
+    font-weight: 600;
+    color: #0176d3;
+    background: #eaf5ff;
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+/* ===========================================================
+   Category
+=========================================================== */
+
+.adv-category {
+    margin-bottom: 1.5rem;
+}
+
+.adv-category-title {
+    font-size: .95rem;
+    font-weight: 700;
+    color: #444;
+    margin-bottom: .6rem;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+/* ===========================================================
+   Blocks Layout
+=========================================================== */
+
+.adv-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+}
+
+.adv-block {
+    border-radius: 10px;
+    border: 1px solid #d8dde6;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+.adv-block-header {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .6rem 1rem;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.adv-hint {
+    font-weight: 400;
+    font-size: .75rem;
+    opacity: .85;
+    margin-left: .2rem;
+}
+
+/* Mandatory - red accent */
+.adv-block-mandatory {
+    border-left: 4px solid #ea001e;
+}
+
+.adv-block-mandatory .adv-block-header {
+    background: #ea001e;
+}
+
+/* Any-One - blue accent */
+.adv-block-anyone {
+    border-left: 4px solid #0176d3;
+}
+
+.adv-block-anyone .adv-block-header {
+    background: #0176d3;
+}
+
+/* Optional - grey accent */
+.adv-block-optional {
+    border-left: 4px solid #706e6b;
+}
+
+.adv-block-optional .adv-block-header {
+    background: #706e6b;
+}
+
+.adv-block-body {
+    padding: .4rem 1rem;
+}
+
+/* ===========================================================
+   Document Rows
+=========================================================== */
+
+.adv-doc-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem .25rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.adv-doc-row:last-child {
+    border-bottom: none;
+}
+
+.adv-doc-name {
+    font-size: .88rem;
+    font-weight: 600;
+    color: #181818;
+    flex: 1;
+    min-width: 160px;
+}
+
+.adv-doc-controls {
+    display: flex;
+    gap: .6rem;
+    flex: 1.4;
+    max-width: 400px;
+}
+
+.adv-doc-controls lightning-combobox {
+    min-width: 130px;
+}
+
+.adv-doc-controls lightning-input {
+    min-width: 160px;
+    flex: 1;
+}
+
+/* ===========================================================
+   Upload / Files
+=========================================================== */
+
+.adv-upload-label {
+    display: block;
+    font-size: .72rem;
+    color: #706e6b;
+    margin-bottom: .25rem;
+}
+
+.adv-upload-input {
+    font-size: .75rem;
+    max-width: 100%;
+}
+
+.adv-file-name-strike {
+    text-decoration: line-through;
+    opacity: .6;
+}
+
+.adv-file-tag {
+    font-size: .65rem;
+    font-weight: 600;
+    padding: .1rem .45rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.adv-file-tag-delete {
+    background: #fde9e9;
+    color: #c23934;
+}
+
+.adv-file-tag-upload {
+    background: #eaf5ff;
+    color: #0176d3;
+}
+
+.adv-doc-upload {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    flex-basis: 100%;
+    padding-left: .25rem;
+}
+
+.adv-file-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.adv-file-pill {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    background: #f3f3f3;
+    border: 1px solid #dddbda;
+    border-radius: 999px;
+    padding: .15rem .5rem .15rem .6rem;
+    font-size: .75rem;
+    color: #444;
+}
+
+.adv-file-link {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    color: #444;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.adv-file-link:hover,
+.adv-file-link:focus {
+    color: #0176d3;
+    text-decoration: underline;
+}
+
+.adv-file-name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ===========================================================
+   Empty State
+=========================================================== */
+
+.adv-empty {
+    min-height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #999;
+    border: 2px dashed #d8dde6;
+    border-radius: 8px;
+    font-size: .85rem;
+    margin: 1rem 0;
+    text-align: center;
+    padding: 1rem;
+}
+
+/* ===========================================================
+   Mobile
+=========================================================== */
+
+@media only screen and (max-width: 700px) {
+
+    :host {
+        padding: 0 .75rem;
+    }
+
+    .adv-doc-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .5rem;
+    }
+
+    .adv-doc-controls {
+        flex-direction: column;
+        width: 100%;
+        max-width: none;
+    }
+
+}

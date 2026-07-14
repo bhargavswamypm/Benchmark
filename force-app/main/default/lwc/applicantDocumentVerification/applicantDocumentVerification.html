@@ -1,0 +1,160 @@
+<template>
+    <lightning-card title="Document Verification">
+
+        <template if:true={loading}>
+            <lightning-spinner size="medium"></lightning-spinner>
+        </template>
+
+        <template if:false={loading}>
+
+            <template if:true={hasOpportunities}>
+
+                <template for:each={opportunities} for:item="opp">
+                    <div key={opp.opportunityId} class="adv-opportunity">
+
+                        <h2 class="adv-opp-title">
+                            {opp.opportunityName}
+                            <span class="adv-stage-badge">{opp.stageName}</span>
+                        </h2>
+
+                        <template for:each={opp.categories} for:item="category">
+                            <div key={category.categoryName} class="adv-category">
+
+                                <h3 class="adv-category-title">{category.categoryName}</h3>
+
+                                <div class="adv-blocks">
+
+                                    <!-- Mandatory Block -->
+                                    <template if:true={category.hasMandatory}>
+                                        <div class="adv-block adv-block-mandatory">
+                                            <div class="adv-block-header">
+                                                <lightning-icon icon-name="utility:priority" size="x-small"></lightning-icon>
+                                                <span>Mandatory</span>
+                                            </div>
+                                            <div class="adv-block-body">
+                                                <template for:each={category.mandatory} for:item="doc">
+                                                    <div key={doc.applicantChecklistId} class="adv-doc-row">
+                                                        <div class="adv-doc-name">{doc.documentName}</div>
+                                                        <div class="adv-doc-controls">
+                                                            <lightning-combobox
+                                                                variant="label-hidden"
+                                                                value={doc.status}
+                                                                options={statusOptions}
+                                                                data-item-id={doc.applicantChecklistId}
+                                                                onchange={handleStatusChange}>
+                                                            </lightning-combobox>
+                                                            <lightning-input
+                                                                variant="label-hidden"
+                                                                placeholder="Remarks"
+                                                                value={doc.remarks}
+                                                                data-item-id={doc.applicantChecklistId}
+                                                                onchange={handleRemarksChange}>
+                                                            </lightning-input>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Any-One Group Blocks -->
+                                    <template for:each={category.anyOneGroups} for:item="group">
+                                        <div key={group.groupKey} class="adv-block adv-block-anyone">
+                                            <div class="adv-block-header">
+                                                <lightning-icon icon-name="utility:choice" size="x-small"></lightning-icon>
+                                                <span>{group.groupLabel}</span>
+                                                <span class="adv-hint">— any one required</span>
+                                            </div>
+                                            <div class="adv-block-body">
+                                                <template for:each={group.documents} for:item="doc">
+                                                    <div key={doc.applicantChecklistId} class="adv-doc-row">
+                                                        <div class="adv-doc-name">{doc.documentName}</div>
+                                                        <div class="adv-doc-controls">
+                                                            <lightning-combobox
+                                                                variant="label-hidden"
+                                                                value={doc.status}
+                                                                options={statusOptions}
+                                                                data-item-id={doc.applicantChecklistId}
+                                                                onchange={handleStatusChange}>
+                                                            </lightning-combobox>
+                                                            <lightning-input
+                                                                variant="label-hidden"
+                                                                placeholder="Remarks"
+                                                                value={doc.remarks}
+                                                                data-item-id={doc.applicantChecklistId}
+                                                                onchange={handleRemarksChange}>
+                                                            </lightning-input>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Optional Block -->
+                                    <template if:true={category.hasOptional}>
+                                        <div class="adv-block adv-block-optional">
+                                            <div class="adv-block-header">
+                                                <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                                                <span>Optional</span>
+                                            </div>
+                                            <div class="adv-block-body">
+                                                <template for:each={category.optional} for:item="doc">
+                                                    <div key={doc.applicantChecklistId} class="adv-doc-row">
+                                                        <div class="adv-doc-name">{doc.documentName}</div>
+                                                        <div class="adv-doc-controls">
+                                                            <lightning-combobox
+                                                                variant="label-hidden"
+                                                                value={doc.status}
+                                                                options={statusOptions}
+                                                                data-item-id={doc.applicantChecklistId}
+                                                                onchange={handleStatusChange}>
+                                                            </lightning-combobox>
+                                                            <lightning-input
+                                                                variant="label-hidden"
+                                                                placeholder="Remarks"
+                                                                value={doc.remarks}
+                                                                data-item-id={doc.applicantChecklistId}
+                                                                onchange={handleRemarksChange}>
+                                                            </lightning-input>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                </div>
+
+                            </div>
+                        </template>
+
+                    </div>
+                </template>
+
+            </template>
+
+            <template if:false={hasOpportunities}>
+                <div class="adv-empty">
+                    No related Opportunities with document requirements found for this contact.
+                </div>
+            </template>
+
+        </template>
+
+        <div slot="footer">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                class="slds-m-right_x-small">
+            </lightning-button>
+            <lightning-button
+                variant="brand"
+                label="Save"
+                onclick={handleSave}
+                disabled={saveDisabled}>
+            </lightning-button>
+        </div>
+
+    </lightning-card>
+</template>
