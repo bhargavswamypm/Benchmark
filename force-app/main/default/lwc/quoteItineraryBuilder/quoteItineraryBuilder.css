@@ -1,0 +1,122 @@
+.itinerary-day {
+    background: white;
+}
+
+/*
+ * .itinerary-root is the positioning anchor for the popup below. Because it
+ * wraps only the card (not the whole page), an absolutely-positioned child
+ * with inset:0 covers exactly this component's rendered footprint - not the
+ * full viewport - so the blur behind the popup only affects the builder.
+ */
+.itinerary-root {
+    position: relative;
+    min-height: 420px;
+}
+
+.action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 320px;
+    font-size: 1.25rem;
+    color: #706e6b;
+    padding: 0 24px;
+}
+
+.library-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 48px;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    border-radius: 4px;
+}
+
+.library-popup {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    padding: 16px;
+    width: 90%;
+    max-width: 480px;
+    max-height: 80%;
+    overflow-y: auto;
+}
+
+.library-results {
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.activity-row {
+    cursor: grab;
+}
+
+.activity-row.dragging {
+    opacity: 0.4;
+}
+
+.drag-handle {
+    cursor: grab;
+}
+
+/* Drag handle shown on desktop/mouse; arrows shown on touch as a fallback,
+   since native HTML5 drag-and-drop doesn't fire from touch gestures. */
+.mobile-only {
+    display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .desktop-only {
+        display: none;
+    }
+
+    .mobile-only {
+        display: inline-flex;
+    }
+
+    .activity-row {
+        cursor: default;
+    }
+}
+
+/* Phone-width tweaks: less top padding so the popup isn't pushed too low
+   on a short viewport, and the popup takes nearly the full width instead
+   of being capped at 480px which can look cramped-narrow on a wide phone
+   in landscape or awkwardly small in portrait. */
+@media (max-width: 480px) {
+    .library-overlay {
+        padding-top: 16px;
+    }
+
+    .library-popup {
+        width: 95%;
+        max-height: 88%;
+    }
+
+    .empty-state {
+        font-size: 1.1rem;
+        min-height: 260px;
+    }
+
+    .action-bar {
+        justify-content: stretch;
+    }
+
+    .action-bar lightning-button {
+        flex: 1 1 auto;
+    }
+}

@@ -1,0 +1,22 @@
+.library-results {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.library-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.library-row-meta {
+    padding-left: 2rem;
+    width: 100%;
+}
+
+@media (min-width: 48em) {
+    .library-row-meta {
+        width: auto;
+        padding-left: 1rem;
+    }
+}

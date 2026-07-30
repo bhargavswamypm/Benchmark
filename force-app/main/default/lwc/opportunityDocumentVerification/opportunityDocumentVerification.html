@@ -1,6 +1,29 @@
 <template>
     <lightning-card title="Document Verification">
 
+        <div slot="actions">
+            <lightning-button
+                label="Add Contact"
+                icon-name="utility:add"
+                onclick={openAddContactModal}>
+            </lightning-button>
+            <lightning-button
+                label="Existing Contact"
+                icon-name="utility:search"
+
+                class="slds-m-left_x-small"
+                onclick={openExistingContactModal}>
+            </lightning-button>
+            <lightning-button
+                label="Generate Checklist"
+                icon-name="utility:refresh"
+                variant="brand-outline"
+                class="slds-m-left_x-small"
+                onclick={handleGenerateChecklist}
+                disabled={generatingChecklist}>
+            </lightning-button>
+        </div>
+
         <template if:true={loadingContacts}>
             <lightning-spinner size="medium"></lightning-spinner>
         </template>
@@ -71,7 +94,7 @@
 
                 <div class="adv-contact-selector">
 
-                    <template if:true={hasContactOptions}>
+                   <!-- <template if:true={hasContactOptions}>
                         <lightning-combobox
                             label="Select Contact"
                             placeholder="Choose a contact to review documents"
@@ -79,7 +102,7 @@
                             options={contactOptions}
                             onchange={handleContactChange}>
                         </lightning-combobox>
-                    </template>
+                    </template>-->
 
                     <template if:false={hasContactOptions}>
                         <div class="adv-empty">
@@ -413,4 +436,218 @@
         </template>
 
     </lightning-card>
+
+    <!-- Add Contact modal -->
+    <template if:true={showAddContactModal}>
+        <section class="slds-modal slds-fade-in-open slds-modal_medium" role="dialog" aria-modal="true">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button
+    class="slds-button slds-button_icon slds-modal__close custom-close-btn"
+    title="Close"
+    onclick={closeAddContactModal}>
+
+    <lightning-icon
+        icon-name="utility:close"
+        size="xx-small"
+        class="close-icon">
+    </lightning-icon>
+
+    <span class="slds-assistive-text">Close</span>
+</button>
+                    <h2 class="slds-text-heading_medium">Add Contact</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer adv-add-contact-table">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th style="width:34%">Name</th>
+                                <th style="width:33%">Email</th>
+                                <th style="width:28%">Number</th>
+                                <th style="width:5%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={contactRows} for:item="row">
+                                <tr key={row.key}>
+                                    <td>
+                                        <input
+                                            type="text"
+                                            class="slds-input"
+                                            placeholder="Full Name"
+                                            data-row-key={row.key}
+                                            data-field="name" />
+                                    </td>
+                                    <td>
+                                        <span class="adv-field-wrap" data-row-key={row.key} data-field="email">
+                                            <input
+    type="email"
+    class="slds-input"
+    placeholder="Email"
+    data-row-key={row.key}
+    data-field="email"
+    onchange={handleInputChange} />
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="adv-field-wrap" data-row-key={row.key} data-field="phone">
+                                            <input
+    type="tel"
+    class="slds-input"
+    placeholder="Phone"
+    data-row-key={row.key}
+    data-field="phone"
+    onchange={handleInputChange} />
+                                        </span>
+                                    </td>
+                                    <td>
+    <template if:true={row.showDelete}>
+        <lightning-button-icon
+    icon-name="utility:close"
+    alternative-text="Delete"
+    title="Delete"
+    variant="bare"
+    size="small"
+    data-row-key={row.key}
+    onclick={handleRemoveRow}>
+</lightning-button-icon>
+    </template>
+</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+
+
+
+                    <lightning-button
+    label="Add Row"
+    variant="base"
+    icon-name="utility:add"
+    onclick={handleAddRow}
+    class="slds-m-top_small">
+</lightning-button>
+
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancel"
+                        onclick={closeAddContactModal}
+                        disabled={savingContact}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Save"
+                        class="slds-m-left_x-small"
+                        disabled={saveContactDisabled}
+                        onclick={handleSaveNewContact}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Existing Contact modal -->
+    <template if:true={showExistingContactModal}>
+        <section class="slds-modal slds-fade-in-open slds-modal_small" role="dialog" aria-modal="true">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button
+                        class="slds-button slds-button_icon slds-modal__close"
+                        title="Close"
+                        onclick={closeExistingContactModal}>
+                        <lightning-icon
+    icon-name="utility:close"
+    size="xx-small">
+</lightning-icon>
+                        <span class="slds-assistive-text">Close</span>
+                    </button>
+                    <h2 class="slds-text-heading_medium">Add Existing Contact</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+
+                    <template if:true={loadingAvailableContacts}>
+                        <lightning-spinner size="small"></lightning-spinner>
+                    </template>
+
+                    <template if:false={loadingAvailableContacts}>
+
+                        <template if:true={hasAvailableContacts}>
+                            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+    <thead>
+        <tr>
+            <th style="width:10%">Select</th>
+            <th style="width:30%">Name</th>
+            <th style="width:35%">Email</th>
+            <th style="width:25%">Phone</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <template for:each={availableContacts} for:item="con">
+            <tr key={con.contactId}>
+                <td>
+                    <lightning-input
+                        type="checkbox"
+                        variant="label-hidden"
+                        data-contact-id={con.contactId}
+                        checked={con.checked}
+                        onchange={handleExistingContactToggle}>
+                    </lightning-input>
+                </td>
+
+                <td>{con.contactName}</td>
+
+                <td>
+                    <template if:true={con.email}>
+                        {con.email}
+                    </template>
+                    <template if:false={con.email}>
+                        -
+                    </template>
+                </td>
+
+                <td>
+                    <template if:true={con.phone}>
+                        {con.phone}
+                    </template>
+                    <template if:false={con.phone}>
+                        -
+                    </template>
+                </td>
+            </tr>
+        </template>
+    </tbody>
+</table>
+                        </template>
+
+                        <template if:false={hasAvailableContacts}>
+                            <div class="adv-empty">
+                                All contacts on this Account are already added to this Opportunity.
+                            </div>
+                        </template>
+
+                    </template>
+
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button
+                        label="Cancel"
+                        onclick={closeExistingContactModal}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Add Selected"
+                        class="slds-m-left_x-small"
+                        disabled={linkContactsDisabled}
+                        onclick={handleLinkExistingContacts}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
 </template>

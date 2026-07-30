@@ -34,11 +34,15 @@ public with sharing class ContactChecklistStatusController {
         Id accountId = opps[0].AccountId;
 
         List<Contact> contacts = [
-            SELECT Id, Name
-            FROM Contact
-            WHERE AccountId = :accountId
-            ORDER BY Name
-        ];
+    SELECT Id, Name
+    FROM Contact
+    WHERE Id IN (
+        SELECT ContactId
+        FROM OpportunityContactRole
+        WHERE OpportunityId = :opportunityId
+    )
+    ORDER BY Name
+];
 
         if(contacts.isEmpty()){
             return new List<ContactChecklistWrapper>();

@@ -1,0 +1,362 @@
+<template>
+    <div class="slds-p-around_medium builder-container">
+
+        <template if:true={isLoading}>
+            <div class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+
+            <!-- ================= PACKAGE OPTIONS ================= -->
+            <lightning-card title="Package Options" icon-name="standard:currency">
+                <div slot="actions">
+                    <lightning-button-group>
+                        <lightning-button
+                            label="Add from Library"
+                            icon-name="utility:add"
+                            onclick={handleOpenOptionLibraryModal}>
+                        </lightning-button>
+                        <lightning-button
+                            label="Add Blank Option"
+                            icon-name="utility:add"
+                            onclick={handleAddBlankOption}>
+                        </lightning-button>
+                    </lightning-button-group>
+                </div>
+
+                <div class="slds-p-around_medium">
+
+                    <template if:false={hasOptions}>
+                        <div class="slds-align_absolute-center slds-p-around_large slds-text-color_weak">
+                            No package options yet. Add one blank, or pull one in from the library.
+                        </div>
+                    </template>
+
+                    <template for:each={visibleOptions} for:item="option">
+                        <div key={option.localId} class="slds-box slds-m-bottom_medium option-card">
+
+                            <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_small">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-input
+                                        label="Option Label"
+                                        value={option.optionLabel}
+                                        data-option-id={option.localId}
+                                        data-field="optionLabel"
+                                        onchange={handleOptionFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-input
+                                        label="Occupancy Type"
+                                        value={option.occupancyType}
+                                        data-option-id={option.localId}
+                                        data-field="occupancyType"
+                                        onchange={handleOptionFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-input
+                                        type="number"
+                                        formatter="currency"
+                                        step="0.01"
+                                        label="Package Cost"
+                                        value={option.packageCost}
+                                        data-option-id={option.localId}
+                                        data-field="packageCost"
+                                        onchange={handleOptionFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-input
+                                        type="number"
+                                        step="0.01"
+                                        label="GST %"
+                                        value={option.gstPercent}
+                                        data-option-id={option.localId}
+                                        data-field="gstPercent"
+                                        onchange={handleOptionFieldChange}>
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="slds-grid slds-wrap slds-grid_align-spread slds-m-bottom_small option-actions">
+                                <div class="slds-text-heading_small slds-m-bottom_x-small">Hotels for this option</div>
+                                <lightning-button-group>
+                                    <lightning-button
+                                        label="Move Up"
+                                        icon-name="utility:up"
+                                        data-option-id={option.localId}
+                                        data-direction="up"
+                                        onclick={handleMoveOption}>
+                                    </lightning-button>
+                                    <lightning-button
+                                        label="Move Down"
+                                        icon-name="utility:down"
+                                        data-option-id={option.localId}
+                                        data-direction="down"
+                                        onclick={handleMoveOption}>
+                                    </lightning-button>
+                                    <lightning-button
+                                        label="Save to Library"
+                                        icon-name="utility:save"
+                                        data-option-id={option.localId}
+                                        disabled={option.isSavingToLibrary}
+                                        onclick={handleSaveOptionToLibrary}>
+                                    </lightning-button>
+                                    <lightning-button
+                                        label="Remove Option"
+                                        icon-name="utility:delete"
+                                        variant="destructive-text"
+                                        data-option-id={option.localId}
+                                        onclick={handleDeleteOption}>
+                                    </lightning-button>
+                                </lightning-button-group>
+                            </div>
+
+                            <div class="slds-scrollable_x">
+                                <table class="slds-table slds-table_bordered slds-table_cell-buffer hotel-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Destination</th>
+                                            <th>Proposed Hotel</th>
+                                            <template if:true={option.showNights}>
+                                                <th>No. of Nights</th>
+                                            </template>
+                                            <th class="col-action"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={option.hotels} for:item="hotel">
+                                            <tr key={hotel.localId}>
+                                                <td>
+                                                    <lightning-input
+                                                        variant="label-hidden"
+                                                        value={hotel.destination}
+                                                        data-option-id={option.localId}
+                                                        data-hotel-id={hotel.localId}
+                                                        data-field="destination"
+                                                        onchange={handleHotelFieldChange}>
+                                                    </lightning-input>
+                                                </td>
+                                                <td>
+                                                    <lightning-input
+                                                        variant="label-hidden"
+                                                        value={hotel.proposedHotel}
+                                                        data-option-id={option.localId}
+                                                        data-hotel-id={hotel.localId}
+                                                        data-field="proposedHotel"
+                                                        onchange={handleHotelFieldChange}>
+                                                    </lightning-input>
+                                                </td>
+                                                <template if:true={option.showNights}>
+                                                    <td>
+                                                        <lightning-input
+                                                            type="number"
+                                                            variant="label-hidden"
+                                                            value={hotel.noOfNights}
+                                                            data-option-id={option.localId}
+                                                            data-hotel-id={hotel.localId}
+                                                            data-field="noOfNights"
+                                                            onchange={handleHotelFieldChange}>
+                                                        </lightning-input>
+                                                    </td>
+                                                </template>
+                                                <td class="col-action">
+                                                    <lightning-button-icon
+                                                        icon-name="utility:delete"
+                                                        variant="border-filled"
+                                                        alternative-text="Remove hotel row"
+                                                        data-option-id={option.localId}
+                                                        data-hotel-id={hotel.localId}
+                                                        onclick={handleDeleteHotel}>
+                                                    </lightning-button-icon>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="slds-m-top_small">
+                                <lightning-button
+                                    label="+ Add Hotel Row"
+                                    variant="neutral"
+                                    data-option-id={option.localId}
+                                    onclick={handleAddBlankHotel}>
+                                </lightning-button>
+                            </div>
+
+                        </div>
+                    </template>
+
+                </div>
+            </lightning-card>
+
+            <!-- ================= FLIGHT DETAILS ================= -->
+            <lightning-card title="Flight Details" icon-name="standard:travel_mode" class="slds-m-top_medium">
+                <div slot="actions">
+                    <lightning-button-group>
+                        <lightning-button
+                            label="Add from Route Library"
+                            icon-name="utility:add"
+                            onclick={handleOpenRouteLibraryModal}>
+                        </lightning-button>
+                        <lightning-button
+                            label="Add Blank Flight"
+                            icon-name="utility:add"
+                            onclick={handleAddBlankFlight}>
+                        </lightning-button>
+                    </lightning-button-group>
+                </div>
+
+                <div class="slds-p-around_medium">
+
+                    <template if:false={hasFlights}>
+                        <div class="slds-align_absolute-center slds-p-around_large slds-text-color_weak">
+                            No flight legs yet.
+                        </div>
+                    </template>
+
+                    <template for:each={visibleFlights} for:item="flight">
+                        <div key={flight.localId} class="slds-box slds-m-bottom_small flight-card">
+
+                            <!-- Row 1: route + flight number -->
+                            <div class="slds-grid slds-wrap slds-gutters_small">
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        label="Sector"
+                                        value={flight.sector}
+                                        data-flight-id={flight.localId}
+                                        data-field="sector"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        label="From"
+                                        value={flight.fromCity}
+                                        data-flight-id={flight.localId}
+                                        data-field="fromCity"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        label="To"
+                                        value={flight.toCity}
+                                        data-flight-id={flight.localId}
+                                        data-field="toCity"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        label="Flight No."
+                                        value={flight.flightNumber}
+                                        data-flight-id={flight.localId}
+                                        data-field="flightNumber"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: dates and times -->
+                            <div class="slds-grid slds-wrap slds-gutters_small slds-m-top_small">
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        type="date"
+                                        label="Dep. Date"
+                                        value={flight.departureDate}
+                                        data-flight-id={flight.localId}
+                                        data-field="departureDate"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        label="Dep. Time"
+                                        placeholder="23:45"
+                                        value={flight.departureTime}
+                                        data-flight-id={flight.localId}
+                                        data-field="departureTime"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        type="date"
+                                        label="Arr. Date"
+                                        value={flight.arrivalDate}
+                                        data-flight-id={flight.localId}
+                                        data-field="arrivalDate"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                    <lightning-input
+                                        label="Arr. Time"
+                                        placeholder="06:00"
+                                        value={flight.arrivalTime}
+                                        data-flight-id={flight.localId}
+                                        data-field="arrivalTime"
+                                        onchange={handleFlightFieldChange}>
+                                    </lightning-input>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: actions -->
+                            <div class="slds-m-top_small slds-text-align_right">
+                                <lightning-button-group>
+                                    <lightning-button
+                                        label="Move Up"
+                                        icon-name="utility:up"
+                                        data-flight-id={flight.localId}
+                                        data-direction="up"
+                                        onclick={handleMoveFlight}>
+                                    </lightning-button>
+                                    <lightning-button
+                                        label="Move Down"
+                                        icon-name="utility:down"
+                                        data-flight-id={flight.localId}
+                                        data-direction="down"
+                                        onclick={handleMoveFlight}>
+                                    </lightning-button>
+                                    <lightning-button
+                                        label="Save Route to Library"
+                                        icon-name="utility:save"
+                                        data-flight-id={flight.localId}
+                                        disabled={flight.isSavingRoute}
+                                        onclick={handleSaveRouteToLibrary}>
+                                    </lightning-button>
+                                    <lightning-button
+                                        label="Remove"
+                                        icon-name="utility:delete"
+                                        variant="destructive-text"
+                                        data-flight-id={flight.localId}
+                                        onclick={handleDeleteFlight}>
+                                    </lightning-button>
+                                </lightning-button-group>
+                            </div>
+
+                        </div>
+                    </template>
+
+                </div>
+            </lightning-card>
+
+            <!-- ================= SAVE BAR ================= -->
+            <div class="slds-m-top_medium slds-align_absolute-center">
+                <lightning-button
+                    variant="brand"
+                    label="Save Package Details"
+                    onclick={handleSave}
+                    disabled={isSaving}>
+                </lightning-button>
+            </div>
+
+        </template>
+
+    </div>
+</template>

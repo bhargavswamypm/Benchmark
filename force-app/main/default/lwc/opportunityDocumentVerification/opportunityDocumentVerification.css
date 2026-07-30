@@ -391,6 +391,19 @@
 }
 
 /* ===========================================================
+   Add Contact modal - plain input styling inside table cells
+=========================================================== */
+
+.adv-add-contact-table td {
+    padding: .4rem .5rem;
+    vertical-align: middle;
+}
+
+.adv-add-contact-table .slds-input {
+    width: 100%;
+}
+
+/* ===========================================================
    Mobile
 =========================================================== */
 
@@ -411,5 +424,54 @@
         width: 100%;
         max-width: none;
     }
+}
+.custom-close-btn {
+    background: white !important;
+    border: 1px solid #0176d3 !important;
+    border-radius: 50% !important;
 
+    width: 22px;
+    height: 22px;
+
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    z-index: 999;
+}
+
+.close-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+/* Small red "duplicate" bubble on a specific Add Contact row's
+   Email or Phone field. .adv-field-wrap is the <span> that wraps just
+   that one <input>, so only the offending field gets flagged - not the
+   whole table. */
+.adv-field-wrap {
+    position: relative;
+    display: block;
+}
+
+.adv-field-wrap.duplicate-field .slds-input {
+    border: 1px solid #ea001e !important;
+}
+
+.adv-field-wrap.duplicate-field::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 10px;
+    height: 10px;
+    background: #ea001e;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(234, 0, 30, .35);
+    pointer-events: none;
+    z-index: 2;
 }

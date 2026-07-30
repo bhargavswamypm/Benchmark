@@ -1,7 +1,10 @@
 <template>
     <div class="gdc-container">
 
-        <img src={topLetterheadImage} class="gdc-letterhead-top" alt="" />
+        <div class="gdc-topbar">
+            <img src={benchmarkLogo} class="gdc-logo" alt="Benchmark Holidays" />
+            <h1 class="gdc-topbar-heading">Document Checklist</h1>
+        </div>
 <div class="gdc-content">
         <template if:true={banner.visible}>
             <div class={bannerClass}>
@@ -24,10 +27,9 @@
             <template if:false={loading}>
 
                 <div class="gdc-header">
-                    <h1 class="gdc-heading">Document Checklist</h1>
                     <div class="gdc-subheading">
                         <span class="gdc-contact-name">{contactName}</span>
-                        <span class="gdc-opp-name">{opportunityName} — {stageName}</span>
+                        <span class="gdc-opp-name">{opportunityName}</span>
                     </div>
                     <div class="gdc-overall-status">
                         <span class={statusBadgeClass}>{overallStatusText}</span>
@@ -449,7 +451,6 @@
 
 </template>
 </div>
-        <img src={bottomLetterheadImage} class="gdc-letterhead-bottom" alt="" />
 
     </div>
 </template>

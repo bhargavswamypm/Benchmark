@@ -1,0 +1,60 @@
+<template>
+    <lightning-modal-header label="Add Flight Routes from Library"></lightning-modal-header>
+    <lightning-modal-body>
+        <lightning-input
+            type="search"
+            label="Search"
+            placeholder="Search by sector, city, or flight number"
+            value={searchTerm}
+            onchange={handleSearchInput}>
+        </lightning-input>
+
+        <template if:true={isSearching}>
+            <div class="slds-align_absolute-center slds-p-around_medium">
+                <lightning-spinner alternative-text="Searching" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isSearching}>
+            <template if:false={hasResults}>
+                <div class="slds-align_absolute-center slds-p-around_medium slds-text-color_weak">
+                    No matching routes found.
+                </div>
+            </template>
+
+            <div class="slds-m-top_medium library-results">
+                <template for:each={resultsWithSelection} for:item="route">
+                    <div key={route.Id} class="slds-box slds-m-bottom_x-small library-row">
+                        <lightning-input
+                            type="checkbox"
+                            label={route.Flight_Number__c}
+                            checked={route.isSelected}
+                            disabled={route.alreadyAdded}
+                            data-route-id={route.Id}
+                            onchange={handleToggleSelect}>
+                        </lightning-input>
+                        <div class="slds-text-body_small slds-text-color_weak library-row-meta">
+                            {route.Sector__c}: {route.From_City__c} &rarr; {route.To_City__c}
+                            <template if:true={route.alreadyAdded}>
+                                <span class="slds-badge slds-theme_success slds-m-left_x-small">Added</span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+        <lightning-button
+            label={addSelectedLabel}
+            disabled={noneSelected}
+            onclick={handleAddSelected}>
+        </lightning-button>
+        <lightning-button
+            variant="brand"
+            label={doneLabel}
+            onclick={handleDone}>
+        </lightning-button>
+    </lightning-modal-footer>
+</template>

@@ -62,13 +62,31 @@ if (Trigger.isBefore && Trigger.isUpdate) {
     }
 }
     
-        if (Trigger.isAfter && Trigger.isUpdate) {
+    if (Trigger.isAfter && Trigger.isUpdate) {
 
-        OpportunityTriggerHandler.createPortalAccess(
-            Trigger.new,
-            Trigger.oldMap
-        );
+        for (Opportunity opp : Trigger.new) {
 
+            Opportunity oldOpp = Trigger.oldMap.get(opp.Id);
+
+            if (opp.StageName == 'Documents Requested' &&
+                oldOpp.StageName != 'Documents Requested') {
+
+                OpportunityTriggerHandler.handleDocumentsRequestedStage(
+                    Trigger.new,
+                    Trigger.oldMap
+                );
+                break;
+            }
+
+            if (opp.StageName == 'Closed Won' &&
+                oldOpp.StageName != 'Closed Won') {
+
+				OpportunityZohoSalesOrderHandler.handleAfterUpdate(Trigger.new, Trigger.oldMap);
+                break;
+            }
+        }
     }
+    
+    
     
 }

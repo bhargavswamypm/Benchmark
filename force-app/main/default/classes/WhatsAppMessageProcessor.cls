@@ -165,20 +165,24 @@ if (!toInsert.isEmpty()) {
         FROM WhatsApp_Message__c
         WHERE Id IN :toInsert
     ];
+    Set<Id> insertedIds = new Set<Id>();
     for (WhatsApp_Message__c rec : inserted) {
+        insertedIds.add(rec.Id);
         if (String.isNotBlank(rec.Media_Id__c) && !Test.isRunningTest()) {
             WhatsAppMediaFetcher.fetchAsync(rec.Id, rec.Media_Id__c, rec.Media_Type__c);
         }
     }
 
-    
+    if (!insertedIds.isEmpty()) {
+        sendCustomNotifications(insertedIds);
+    }
 }
         if (!toUpdate.isEmpty()) update toUpdate;
     }
  public static void sendCustomNotifications(Set<Id> messageIds) {
     if (messageIds == null || messageIds.isEmpty()) return;
 
-    List<WhatsApp_Message__c> insertedMessages = [
+   List<WhatsApp_Message__c> insertedMessages = [
     SELECT Id,
            Message_Body__c,
            Message_Type__c,
@@ -187,12 +191,15 @@ if (!toInsert.isEmpty()) {
            Lead__r.FirstName,
            Lead__r.LastName,
            Lead__r.CreatedById,
+           Lead__r.OwnerId,
            Contact__c,
            Contact__r.FirstName,
            Contact__r.LastName,
            Contact__r.CreatedById,
+           Contact__r.OwnerId,
            Opportunity__c,
            Opportunity__r.CreatedById,
+           Opportunity__r.OwnerId,
            Opportunity__r.IsClosed
         FROM WhatsApp_Message__c
         WHERE Id IN :messageIds
@@ -216,6 +223,7 @@ if (!toInsert.isEmpty()) {
     Map<Id, Id> messageIdToTargetRecordId = new Map<Id, Id>();
     Map<Id, Id> messageIdToChatKeyId      = new Map<Id, Id>(); // Lead or Contact, for Active_Chat_Window__c
     Map<Id, Id> messageIdToFallbackUserId = new Map<Id, Id>(); // creator of Lead/Contact/Opp, used only if no chat history
+    Map<Id, Id> messageIdToOwnerId        = new Map<Id, Id>(); // owner of Lead/Contact/Opp, always included as a recipient // creator of Lead/Contact/Opp, used only if no chat history
     Set<Id> allLeadIds    = new Set<Id>();
     Set<Id> allContactIds = new Set<Id>();
 
@@ -229,24 +237,31 @@ if (!toInsert.isEmpty()) {
         Boolean hasOpp     = rec.Opportunity__c != null;
         Boolean oppOpen    = hasOpp && rec.Opportunity__r != null && rec.Opportunity__r.IsClosed == false;
 
+Id ownerId;
+
         if (!hasContact && !hasOpp) {
             if (rec.Lead__c != null) {
                 targetRecordId = rec.Lead__c;
                 chatKeyId      = rec.Lead__c;
                 fallbackUserId = rec.Lead__r.CreatedById;
+                ownerId        = rec.Lead__r.OwnerId;
             }
         } else {
             if (oppOpen) {
                 targetRecordId = rec.Opportunity__c;
                 fallbackUserId = rec.Opportunity__r.CreatedById;
+                ownerId        = rec.Opportunity__r.OwnerId;
             } else if (hasContact) {
                 targetRecordId = rec.Contact__c;
                 fallbackUserId = rec.Contact__r.CreatedById;
+                ownerId        = rec.Contact__r.OwnerId;
             } else if (hasOpp) {
                 targetRecordId = rec.Opportunity__c;
                 fallbackUserId = rec.Opportunity__r.CreatedById;
+                ownerId        = rec.Opportunity__r.OwnerId;
             }
-            chatKeyId = hasContact ? rec.Contact__c : null;
+            // Suppress using whichever record is actually the target, not always Contact
+           chatKeyId = hasContact ? rec.Contact__c : null;
         }
 
         if (targetRecordId == null) continue;
@@ -254,6 +269,7 @@ if (!toInsert.isEmpty()) {
         messageIdToTargetRecordId.put(rec.Id, targetRecordId);
         if (chatKeyId != null) messageIdToChatKeyId.put(rec.Id, chatKeyId);
         if (fallbackUserId != null) messageIdToFallbackUserId.put(rec.Id, fallbackUserId);
+        if (ownerId != null) messageIdToOwnerId.put(rec.Id, ownerId);
 
         if (rec.Lead__c != null)    allLeadIds.add(rec.Lead__c);
         if (rec.Contact__c != null) allContactIds.add(rec.Contact__c);
@@ -301,6 +317,10 @@ if (!toInsert.isEmpty()) {
         }
         if (rec.Contact__c != null && contactIdToPastSenders.containsKey(rec.Contact__c)) {
             recipients.addAll(contactIdToPastSenders.get(rec.Contact__c));
+        }
+
+        if (messageIdToOwnerId.containsKey(rec.Id)) {
+            recipients.add(messageIdToOwnerId.get(rec.Id));
         }
 
         if (recipients.isEmpty() && messageIdToFallbackUserId.containsKey(rec.Id)) {
@@ -525,7 +545,8 @@ notification.setBody(body.abbreviate(120));
                 Company    = 'WhatsApp Lead',
                 Phone      = phone,
                 Status     = 'New',
-                LeadSource = 'WhatsApp'
+                LeadSource = 'WhatsApp',
+				Type__c='FIT'
             );
             insert l;
             leadId = l.Id;

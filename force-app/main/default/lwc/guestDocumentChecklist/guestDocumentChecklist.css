@@ -1,14 +1,61 @@
-.gdc-letterhead-top,
-.gdc-letterhead-bottom {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-bottom: 1rem;
+:host {
+    --bm-navy: #0f2a4a;
+    --bm-navy-dark: #0a1c33;
+    --bm-navy-light: #16385c;
+    --bm-navy-lighter: #1c4270;
+    --bm-teal: #3fb8c4;
+    --bm-gold: #e6b25c;
+    --bm-gold-dark: #c8952a;
+    --bm-bg: #0f2a4a;
+    --bm-card-bg: #16385c;
+    --bm-border: #2a4e78;
+    --bm-text: #ffffff;
+    --bm-text-muted: #a9bdd4;
 }
 
-.gdc-letterhead-bottom {
-    margin-top: 1.5rem;
-    margin-bottom: 0;
+.gdc-topbar {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 3rem;
+    background: var(--bm-navy-dark);
+    position: relative;
+    min-height: 150px;
+}
+
+.gdc-logo {
+    display: block;
+    height: 130px;
+    width: auto;
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 6px 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.gdc-topbar-heading {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+@media (max-width:900px){
+    .gdc-topbar {
+        padding: 0.6rem 1rem;
+        min-height: 64px;
+    }
+    .gdc-logo {
+        height: 50px;
+    }
+    .gdc-topbar-heading {
+        font-size: 1.1rem;
+    }
 }
 
 .gdc-submit-row {
@@ -34,15 +81,21 @@
     max-width: 1400px;
     width: 100%;
     box-sizing: border-box;
-    margin: 0 auto;
+    margin: 1rem auto;
     padding: 0;
     font-family: inherit;
     font-size: 1.05rem;
+    background: var(--bm-bg);
+    color: var(--bm-text);
+    border: 2px solid var(--bm-gold);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
 .gdc-content {
 
-    padding: 1.5rem 3rem;
+    padding: 2rem 3rem 2.5rem;
 
 }
 
@@ -50,7 +103,7 @@
 
     .gdc-content{
 
-        padding:1rem;
+        padding: 1.25rem 1rem 2rem;
 
     }
 
@@ -58,34 +111,32 @@
 
 .gdc-error {
     padding: 1rem;
-    background: #fef3f2;
-    border: 1px solid #fca5a5;
+    background: #4a1e1e;
+    border: 1px solid #b91c1c;
     border-radius: 0.5rem;
-    color: #7f1d1d;
+    color: #fecaca;
 }
 
 .gdc-header {
     margin-bottom: 1.5rem;
-}
-
-.gdc-heading {
-    font-size: 1.85rem;
-    font-weight: 700;
-    margin: 0 0 0.25rem 0;
+    background: #E8F6F5;
+    border: 1px solid var(--bm-border);
+    border-radius: 0.6rem;
+    padding: 1.25rem 1.5rem;
 }
 
 .gdc-subheading {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    color: #4b5563;
+    color: #1f2937;
     font-size: 0.95rem;
     margin-bottom: 0.5rem;
 }
 
 .gdc-contact-name {
     font-weight: 600;
-    color: #111827;
+    color: #1f2937;
 }
 
 .gdc-overall-status {
@@ -108,8 +159,8 @@
 }
 
 .gdc-status-incomplete {
-    background: #fef3c7;
-    color: #92400e;
+    background: #f0c98a;
+    color: #4a3105;
 }
 
 .gdc-detail-text {
@@ -126,7 +177,8 @@
     font-weight: 600;
     margin: 0 0 0.5rem 0;
     padding-bottom: 0.25rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 2px solid var(--bm-border);
+    color: #ffffff;
 }
 
 .gdc-blocks {
@@ -136,21 +188,22 @@
 }
 
 .gdc-block {
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--bm-border);
     border-radius: 0.5rem;
     overflow: hidden;
+    background:#E8F6F5;
 }
 
 .gdc-block-mandatory {
-    border-left: 3px solid #dc2626;
+    border-left: 3px solid var(--bm-gold);
 }
 
 .gdc-block-anyone {
-    border-left: 3px solid #2563eb;
+    border-left: 3px solid var(--bm-teal);
 }
 
 .gdc-block-optional {
-    border-left: 3px solid #9ca3af;
+    border-left: 3px solid #7a8ba3;
 }
 
 .gdc-block-header {
@@ -158,15 +211,26 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.5rem 0.75rem;
-    background: #f9fafb;
+    background: var(--bm-navy-lighter);
     font-weight: 600;
     font-size: 0.9rem;
+    color: #ffffff;
+}
+
+.gdc-block-mandatory .gdc-block-header {
+    background: #7a2020;
+    color: #ffffff;
+}
+
+.gdc-block-optional .gdc-block-header {
+    background: #4b5563;
+    color: #ffffff;
 }
 
 .gdc-hint {
     font-weight: 400;
     font-size: 0.8rem;
-    color: #6b7280;
+    color: var(--bm-text-muted);
 }
 
 .gdc-block-body {
@@ -176,7 +240,7 @@
 
 .gdc-doc-row {
     padding: 0.75rem;
-    border-top: 1px solid #f3f4f6;
+    border-top: 1px solid #e5e7eb;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
@@ -192,6 +256,7 @@
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
+    color: #1f2937;
 }
 
 .gdc-doc-remarks {
@@ -211,8 +276,8 @@
 }
 
 .gdc-item-status-pending {
-    background: #f3f4f6;
-    color: #4b5563;
+    background: #3a4a5f;
+    color: #d5dde6;
 }
 
 .gdc-item-status-received {
@@ -257,7 +322,7 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    background: #f3f4f6;
+    background: var(--bm-navy-lighter);
     border-radius: 999px;
     padding: 0.15rem 0.5rem;
 }
@@ -267,14 +332,14 @@
     align-items: center;
     gap: 0.25rem;
     text-decoration: none;
-    color: #111827;
+    color: #ffffff;
     font-size: 0.8rem;
 }
 
 .gdc-empty {
     padding: 1.5rem;
     text-align: center;
-    color: #6b7280;
+    color: var(--bm-text-muted);
 }
 
 .gdc-modal-backdrop {
@@ -282,7 +347,7 @@
     position: fixed;
     inset: 0;
 
-    background: rgba(0,0,0,.45);
+    background: rgba(0,0,0,.6);
 
     display: flex;
     justify-content: center;
@@ -296,18 +361,20 @@
     width: 520px;
     max-width: 90vw;
 
-    background: white;
+    background: var(--bm-card-bg);
+    color: #ffffff;
 
     border-radius: 10px;
 
     overflow: hidden;
 
-    box-shadow: 0 10px 35px rgba(0,0,0,.25);
+    box-shadow: 0 10px 35px rgba(0,0,0,.4);
 }
 
 .gdc-modal-header {
 
-    background: #f3f4f6;
+    background: var(--bm-navy-dark);
+    color: #ffffff;
 
     padding: 16px;
 
@@ -315,7 +382,7 @@
 
     font-weight: 700;
 
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--bm-border);
 }
 
 .gdc-modal-body {
@@ -342,7 +409,7 @@
 
     padding: 16px;
 
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--bm-border);
 
     text-align: right;
 }
@@ -360,17 +427,17 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    border: 1px dashed #c7c7c7;
+    border: 1px dashed var(--bm-gold-dark);
     border-radius: 0.25rem;
     padding: 0.4rem 0.75rem;
     font-size: 0.8rem;
-    color: #0176d3;
+    color: var(--bm-gold-dark);
     cursor: pointer;
     width: fit-content;
 }
 
 .gdc-upload-button:hover {
-    background: #f3f9ff;
+    background: #fdf3e2;
 }
 
 .gdc-file-input {
@@ -383,15 +450,15 @@
 }
 
 .gdc-file-pill-staged {
-    background: #fff7ed;
-    border: 1px dashed #fb923c;
+    background: #4a3105;
+    border: 1px dashed #e6b25c;
 }
 
 .gdc-staged-tag {
     font-size: 0.65rem;
     font-weight: 600;
     text-transform: uppercase;
-    color: #c2410c;
+    color: #f0c98a;
     margin-left: 0.35rem;
 }
 
@@ -429,6 +496,7 @@
     min-height: 300px;
     overflow: auto;
     padding: 1rem;
+    background: #ffffff;
 }
 
 .gdc-preview-image {
@@ -445,7 +513,7 @@
 
 .gdc-preview-unsupported {
     text-align: center;
-    color: #4b5563;
+    color: #1f2937;
     padding: 2rem;
 }
 
@@ -461,15 +529,15 @@
 }
 
 .gdc-banner-success {
-    background: #dcfce7;
-    color: #166534;
-    border: 1px solid #86efac;
+    background: #14432c;
+    color: #86efac;
+    border: 1px solid #166534;
 }
 
 .gdc-banner-error {
-    background: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
+    background: #4a1e1e;
+    color: #fca5a5;
+    border: 1px solid #991b1b;
 }
 
 .gdc-banner-close {
@@ -489,7 +557,7 @@
 
 .gdc-open-new-tab {
     font-size: 0.85rem;
-    color: #0176d3;
+    color: #bcd8ff;
     text-decoration: underline;
 }
 .gdc-preview-header {
@@ -502,4 +570,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+.gdc-preview-header-actions lightning-button-icon {
+    --slds-c-icon-color-foreground-default: #ffffff;
+    --sds-c-icon-color-foreground: #ffffff;
 }

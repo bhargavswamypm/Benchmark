@@ -6,6 +6,10 @@ import getChecklistFiles from '@salesforce/apex/ApplicantChecklistController2.ge
 import deleteChecklistFile from '@salesforce/apex/ApplicantChecklistController2.deleteChecklistFile';
 import saveVerification from '@salesforce/apex/ApplicantChecklistController2.saveVerification';
 import getContactChecklistStatus from '@salesforce/apex/ContactChecklistStatusController.getContactChecklistStatus';
+import getAvailableAccountContacts from '@salesforce/apex/OpportunityContactManagerController.getAvailableAccountContacts';
+import createAndLinkContacts from '@salesforce/apex/OpportunityContactManagerController.createAndLinkContacts';
+import linkExistingContacts from '@salesforce/apex/OpportunityContactManagerController.linkExistingContacts';
+import generateChecklistForOpportunity from '@salesforce/apex/OpportunityContactManagerController.generateChecklistForOpportunity';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 
 const STATUS_OPTIONS = [
@@ -35,6 +39,21 @@ export default class OpportunityDocumentVerification extends NavigationMixin(Lig
     statusOptions = STATUS_OPTIONS;
     acceptedFormats = ACCEPTED_FORMATS;
     dirtyIds = new Set();
+
+    // --- Add Contact modal (multi-row) ---
+    @track showAddContactModal = false;
+    @track contactRows = [];
+    rowCounter = 0;
+    savingContact = false;
+
+    // --- Existing Contact modal ---
+    @track showExistingContactModal = false;
+    @track availableContacts = [];
+    loadingAvailableContacts = false;
+    selectedExistingContactIds = new Set();
+
+    // --- Generate Checklist ---
+    generatingChecklist = false;
 
     connectedCallback() {
         this.loadContacts();
@@ -507,6 +526,7 @@ export default class OpportunityDocumentVerification extends NavigationMixin(Lig
     }
 
     handleCancel() {
+         
 
         this.dirtyIds = new Set();
 
@@ -557,10 +577,396 @@ export default class OpportunityDocumentVerification extends NavigationMixin(Lig
 
     }
 
-    showToast(title, message, variant) {
-        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    //-------------------------------------------------------
+    // Add Contact modal (multi-row)
+    //-------------------------------------------------------
+
+    openAddContactModal() {
+        this.rowCounter = 0;
+        this.contactRows = [this.newEmptyRow()];
+        this.showAddContactModal = true;
     }
 
+    closeAddContactModal() {
+        this.showAddContactModal = false;
+    }
+
+    newEmptyRow() {
+    this.rowCounter += 1;
+
+    return {
+        key: `row-${this.rowCounter}`,
+        showDelete: this.rowCounter > 1
+    };
+}
+    handleAddRow() {
+    this.contactRows = [
+        ...this.contactRows,
+        {
+            key: Date.now().toString(),
+            showDelete: true
+        }
+    ];
+
+    this.contactRows = this.contactRows.map((row, index) => ({
+    ...row,
+    showDelete: index > 0
+}));
+}
+
+   handleRemoveRow(event) {
+
+    if (this.contactRows.length === 1) {
+        return;
+    }
+
+    const rowKey = event.currentTarget.dataset.rowKey;
+
+    this.contactRows = this.contactRows.filter(
+        row => row.key !== rowKey
+    );
+
+    this.contactRows = this.contactRows.map((row, index) => ({
+    ...row,
+    showDelete: index > 0
+}));
+}
+
+    get saveContactDisabled() {
+        return this.savingContact;
+    }
+
+    // Reads the live value straight off each rendered <input> at Save time -
+    // plain native inputs, not lightning-input, so there's no shadow-DOM /
+    // reactive-property lag between what's on screen and what .value returns.
+    // Groups the 3 inputs per row back together using their shared
+    // data-row-key.
+    getRowsFromDom() {
+
+        const inputs = this.template.querySelectorAll(
+            '.adv-add-contact-table input[data-row-key]'
+        );
+
+        const rowMap = new Map();
+
+        inputs.forEach(input => {
+
+            const rowKey = input.dataset.rowKey;
+            const field = input.dataset.field;
+
+            if (!rowMap.has(rowKey)) {
+                rowMap.set(rowKey, { key: rowKey, name: '', email: '', phone: '' });
+            }
+
+            rowMap.get(rowKey)[field] = (input.value || '').trim();
+
+        });
+
+        return Array.from(rowMap.values()).filter(r => r.name || r.email || r.phone);
+
+    }
+
+    // Adds the small red "duplicate" bubble to one specific row/field's
+    // wrapper (e.g. row 6's phone field only) rather than every field on
+    // the table.
+    markDuplicateField(rowKey, field) {
+
+        if (!rowKey) {
+            return;
+        }
+
+        const wrap = this.template.querySelector(
+            `.adv-field-wrap[data-row-key="${rowKey}"][data-field="${field}"]`
+        );
+
+        if (wrap) {
+            wrap.classList.add('duplicate-field');
+        }
+
+    }
+
+    // Clears every duplicate bubble on the table - called at the start of
+    // each Save attempt so stale marks from a previous try don't linger.
+    clearDuplicateMarks() {
+
+        this.template
+            .querySelectorAll('.adv-field-wrap.duplicate-field')
+            .forEach(el => el.classList.remove('duplicate-field'));
+
+    }
+
+    // Apex sends back "DUPLICATE_CONTACT_JSON:{...}" (see
+    // OpportunityContactManagerController.createAndLinkContacts) when a
+    // duplicate Email/Phone is found. Pulls the JSON payload back out so
+    // the exact offending row(s)/field(s) can be flagged instead of just
+    // showing a count.
+    parseDuplicateError(message) {
+
+        const prefix = 'DUPLICATE_CONTACT_JSON:';
+
+        if (!message || !message.startsWith(prefix)) {
+            return null;
+        }
+
+        try {
+            return JSON.parse(message.substring(prefix.length));
+        } catch (e) {
+            return null;
+        }
+
+    }
+
+    // rows is the same array (with .key) that was used to build the payload
+    // sent to Apex, so row index lines up exactly with the indexes Apex
+    // returns.
+    handleSaveContactError(error, rows) {
+
+        const message = this.getError(error);
+        const duplicateInfo = this.parseDuplicateError(message);
+
+        if (!duplicateInfo) {
+            this.showToast('Error', message, 'error');
+            return;
+        }
+
+        (duplicateInfo.emailDuplicateRows || []).forEach(index => {
+            this.markDuplicateField(rows[index] && rows[index].key, 'email');
+        });
+
+        (duplicateInfo.phoneDuplicateRows || []).forEach(index => {
+            this.markDuplicateField(rows[index] && rows[index].key, 'phone');
+        });
+
+        const parts = [];
+
+        if (duplicateInfo.emailCount > 0) {
+            parts.push(
+                `Duplicate Email${duplicateInfo.emailCount > 1 ? 's' : ''} Found (${duplicateInfo.emailCount} record${duplicateInfo.emailCount > 1 ? 's' : ''})`
+            );
+        }
+
+        if (duplicateInfo.phoneCount > 0) {
+            parts.push(
+                `Duplicate Phone${duplicateInfo.phoneCount > 1 ? 's' : ''} Found (${duplicateInfo.phoneCount} record${duplicateInfo.phoneCount > 1 ? 's' : ''})`
+            );
+        }
+
+        this.showToast('Error', parts.join('\n'), 'error');
+
+    }
+
+    async handleSaveNewContact() {
+
+        const rows = this.getRowsFromDom();
+
+        if (rows.length === 0) {
+            this.showToast('Error', 'Add at least one contact row.', 'error');
+            return;
+        }
+
+        const incompleteRow = rows.find(
+            r => !(r.name && r.email && r.phone)
+        );
+
+        if (incompleteRow) {
+            this.showToast('Error', 'Every row needs Name, Email and Phone filled in.', 'error');
+            return;
+        }
+
+        this.clearDuplicateMarks();
+
+        this.savingContact = true;
+
+        try {
+
+            const payload = rows.map(r => ({
+                fullName: r.name,
+                email: r.email,
+                phone: r.phone
+            }));
+
+            await createAndLinkContacts({
+                opportunityId: this.recordId,
+                contactsJson: JSON.stringify(payload)
+            });
+
+            this.showToast(
+                'Success',
+                `${rows.length} contact${rows.length > 1 ? 's' : ''} created and added to this Opportunity.`,
+                'success'
+            );
+
+            this.showAddContactModal = false;
+
+            await this.loadContacts();
+            await this.loadStatus();
+
+        } catch (error) {
+
+            this.handleSaveContactError(error, rows);
+
+        } finally {
+
+            this.savingContact = false;
+
+        }
+
+    }
+
+    // Fired on change for an email/phone input - clears the duplicate
+    // bubble on just that one field. If the row still has a real duplicate
+    // after the next Save, it gets flagged again; if not, it stays clear.
+    handleInputChange(event) {
+
+        const wrap = event.target.closest('.adv-field-wrap');
+
+        if (wrap) {
+            wrap.classList.remove('duplicate-field');
+        }
+
+    }
+    //-------------------------------------------------------
+    // Generate Checklist
+    //-------------------------------------------------------
+
+    async handleGenerateChecklist() {
+
+        this.generatingChecklist = true;
+
+        try {
+
+            await generateChecklistForOpportunity({ opportunityId: this.recordId });
+
+            this.showToast(
+                'Success',
+                'Checklist generated for all contacts on this Opportunity.',
+                'success'
+            );
+
+            await this.loadContacts();
+            await this.loadStatus();
+
+        } catch (error) {
+
+            this.showToast('Error', this.getError(error), 'error');
+
+        } finally {
+
+            this.generatingChecklist = false;
+
+        }
+
+    }
+
+    //-------------------------------------------------------
+    // Existing Contact modal
+    //-------------------------------------------------------
+
+    async openExistingContactModal() {
+
+        this.selectedExistingContactIds = new Set();
+        this.showExistingContactModal = true;
+
+        await this.loadAvailableContacts();
+
+    }
+
+    closeExistingContactModal() {
+        this.showExistingContactModal = false;
+    }
+
+    async loadAvailableContacts() {
+
+        this.loadingAvailableContacts = true;
+
+        try {
+
+            const data = await getAvailableAccountContacts({ opportunityId: this.recordId });
+
+            this.availableContacts = data.map(c => ({
+    ...c,
+    checked: false,
+    displayLabel:
+        `${c.contactName || ''} | ${c.email || 'No Email'} | ${c.phone || 'No Phone'}`
+}));
+
+        } catch (error) {
+
+            this.showToast('Error', this.getError(error), 'error');
+
+        } finally {
+
+            this.loadingAvailableContacts = false;
+
+        }
+
+    }
+
+    get hasAvailableContacts() {
+        return this.availableContacts.length > 0;
+    }
+
+    handleExistingContactToggle(event) {
+
+        const contactId = event.currentTarget.dataset.contactId;
+        const checked = event.target.checked;
+
+        if (checked) {
+            this.selectedExistingContactIds.add(contactId);
+        } else {
+            this.selectedExistingContactIds.delete(contactId);
+        }
+
+        this.availableContacts = this.availableContacts.map(c =>
+            c.contactId === contactId ? { ...c, checked } : c
+        );
+
+    }
+
+    get linkContactsDisabled() {
+        return this.loadingAvailableContacts || this.selectedExistingContactIds.size === 0;
+    }
+
+    async handleLinkExistingContacts() {
+
+        this.loadingAvailableContacts = true;
+
+        try {
+
+            await linkExistingContacts({
+                opportunityId: this.recordId,
+                contactIds: Array.from(this.selectedExistingContactIds)
+            });
+
+            this.showToast('Success', 'Selected contact(s) added to this Opportunity.', 'success');
+
+            this.showExistingContactModal = false;
+
+            await this.loadContacts();
+            await this.loadStatus();
+
+        } catch (error) {
+
+            this.showToast('Error', this.getError(error), 'error');
+
+        } finally {
+
+            this.loadingAvailableContacts = false;
+
+        }
+
+    }
+
+showToast(title, message, variant) {
+    this.dispatchEvent(
+        new ShowToastEvent({
+            title,
+            message,
+            variant,
+            mode: 'dismissable'
+        })
+    );
+}
     getError(error) {
 
         if (error?.body?.pageErrors?.length) {

@@ -1,14 +1,12 @@
 /**
  * Author: Bhargav
- * Purpose: Trigger handler class for Opportunity related automation.
- * Creates and manages portal access records when an Opportunity moves to
- * "Documents Requested" stage, generates secure upload URLs for contacts,
- * updates portal access expiry and status, and sends document request emails
- * to applicants.
+ * Purpose:
+ * Generates secure upload URLs for Contacts and sends document request emails
+ * when an Opportunity moves to "Documents Requested".
  */
 public class OpportunityTriggerHandler {
 
-    public static void createPortalAccess(
+    public static void handleDocumentsRequestedStage(
         List<Opportunity> newList,
         Map<Id, Opportunity> oldMap
     ) {
@@ -47,26 +45,7 @@ public class OpportunityTriggerHandler {
             accountContacts.get(con.AccountId).add(con);
         }
 
-        Map<String, Portal_Access__c> existingPortalMap = new Map<String, Portal_Access__c>();
-
-        for (Portal_Access__c portal : [
-
-            SELECT Id,
-                   Contact__c,
-                   Opportunity__c
-
-            FROM Portal_Access__c
-
-            WHERE Opportunity__c IN :opportunityIds
-
-        ]) {
-
-            String key = portal.Contact__c + '-' + portal.Opportunity__c;
-
-            existingPortalMap.put(key, portal);
-        }
-
-        // Contact + Opportunity combinations that have checklist records
+        // Contact + Opportunity combinations having checklist records
         Set<String> checklistKeys = new Set<String>();
 
         for (Applicant_Checklist__c ac : [
@@ -80,9 +59,6 @@ public class OpportunityTriggerHandler {
                 ac.Contact__c + '-' + ac.Opportunity__c
             );
         }
-
-        List<Portal_Access__c> portalsToInsert = new List<Portal_Access__c>();
-        List<Portal_Access__c> portalsToUpdate = new List<Portal_Access__c>();
 
         Map<Id, Contact> contactsToUpdate = new Map<Id, Contact>();
 
@@ -103,10 +79,11 @@ public class OpportunityTriggerHandler {
 
                 String key = con.Id + '-' + opp.Id;
 
-                // Don't proceed if there are no checklist records
+                // Skip contacts without checklist records
                 if (!checklistKeys.contains(key)) {
                     continue;
                 }
+
                 String encodedId = EncodingUtil.base64Encode(
                     Blob.valueOf(con.Id + ':' + opp.Id)
                 );
@@ -118,38 +95,7 @@ public class OpportunityTriggerHandler {
 
                 con.Upload_URL__c = uploadUrl;
                 contactsToUpdate.put(con.Id, con);
-
-                if (existingPortalMap.containsKey(key)) {
-
-                    Portal_Access__c portal = existingPortalMap.get(key);
-
-                    portal.Access_Token__c = PortalTokenUtil.generateToken();
-                    portal.Status__c = 'Active';
-                    portal.Expiry_Date__c = System.now().addDays(15);
-
-                    portalsToUpdate.add(portal);
-
-                } else {
-
-                    Portal_Access__c portal = new Portal_Access__c();
-
-                    portal.Contact__c = con.Id;
-                    portal.Opportunity__c = opp.Id;
-                    portal.Access_Token__c = PortalTokenUtil.generateToken();
-                    portal.Status__c = 'Active';
-                    portal.Expiry_Date__c = System.now().addDays(15);
-
-                    portalsToInsert.add(portal);
-                }
             }
-        }
-
-        if (!portalsToInsert.isEmpty()) {
-            insert portalsToInsert;
-        }
-
-        if (!portalsToUpdate.isEmpty()) {
-            update portalsToUpdate;
         }
 
         if (!contactsToUpdate.isEmpty()) {

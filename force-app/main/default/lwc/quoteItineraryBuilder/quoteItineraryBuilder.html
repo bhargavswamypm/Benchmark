@@ -1,0 +1,136 @@
+<template>
+    <div class="itinerary-root">
+        <lightning-card title="Trip Itinerary" icon-name="standard:choice">
+            <div slot="actions" class="action-bar">
+                <lightning-button label="Add Day" onclick={handleAddBlankDay}></lightning-button>
+                <lightning-button label="Insert Day from Library" onclick={handleOpenTemplateModal}></lightning-button>
+                <lightning-button variant="brand" label="Save" onclick={handleSave} disabled={isSaving}></lightning-button>
+            </div>
+
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Loading itinerary" size="medium"></lightning-spinner>
+                </template>
+
+                <template if:false={isLoading}>
+                    <template if:false={hasDays}>
+                        <div class="empty-state">
+                            No itinerary days yet. Insert a day from the library or add a blank day to start.
+                        </div>
+                    </template>
+
+                    <template for:each={visibleDays} for:item="day">
+                        <div key={day.localId} class="slds-box slds-m-bottom_small itinerary-day">
+                            <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                                <div class="slds-text-heading_small">Day {day.dayNumber}</div>
+                                <lightning-button-group>
+                                    <lightning-button-icon icon-name="utility:up" data-day-id={day.localId} data-direction="up" onclick={handleMoveDay} alternative-text="Move day up" title="Move day up"></lightning-button-icon>
+                                    <lightning-button-icon icon-name="utility:down" data-day-id={day.localId} data-direction="down" onclick={handleMoveDay} alternative-text="Move day down" title="Move day down"></lightning-button-icon>
+                                    <lightning-button-icon icon-name="utility:delete" variant="border-filled" data-day-id={day.localId} onclick={handleDeleteDay} alternative-text="Delete day" title="Delete day"></lightning-button-icon>
+                                </lightning-button-group>
+                            </div>
+
+                            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_x-small">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <lightning-input type="date" label="Date" data-day-id={day.localId} data-field="dayDate" value={day.dayDate} onchange={handleDayFieldChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3">
+                                    <lightning-input type="text" label="Title" data-day-id={day.localId} data-field="title" value={day.title} onchange={handleDayFieldChange}></lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_x-small">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                    <lightning-checkbox-group label="Meals included" data-day-id={day.localId} options={mealOptions} value={day.meals} onchange={handleMealsChange}></lightning-checkbox-group>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                    <lightning-input type="text" label="Overnight location" data-day-id={day.localId} data-field="overnightLocation" value={day.overnightLocation} onchange={handleDayFieldChange}></lightning-input>
+                                </div>
+                            </div>
+
+                            <p class="slds-text-title_caps slds-m-bottom_xx-small slds-m-top_small">Activities</p>
+
+                            <template for:each={day.activities} for:item="activity">
+                                <div key={activity.localId} class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small activity-row"
+                                     draggable="true"
+                                     data-day-id={day.localId} data-act-id={activity.localId}
+                                     ondragstart={handleActivityDragStart}
+                                     ondragover={handleActivityDragOver}
+                                     ondrop={handleActivityDrop}
+                                     ondragend={handleActivityDragEnd}>
+                                    <lightning-icon icon-name="utility:drag_and_drop" size="x-small" class="drag-handle desktop-only slds-m-right_x-small" alternative-text="Drag to reorder"></lightning-icon>
+                                    <div class="slds-col slds-grow">
+                                        <lightning-input type="text" label="Activity" variant="label-hidden" data-day-id={day.localId} data-act-id={activity.localId} value={activity.description} onchange={handleActivityTextChange}></lightning-input>
+                                    </div>
+                                    <lightning-button-icon icon-name="utility:up" data-day-id={day.localId} data-act-id={activity.localId} data-direction="up" onclick={handleMoveActivity} alternative-text="Move activity up" title="Move up" class="mobile-only slds-m-left_xx-small"></lightning-button-icon>
+                                    <lightning-button-icon icon-name="utility:down" data-day-id={day.localId} data-act-id={activity.localId} data-direction="down" onclick={handleMoveActivity} alternative-text="Move activity down" title="Move down" class="mobile-only"></lightning-button-icon>
+                                    <lightning-button-icon icon-name="utility:delete" data-day-id={day.localId} data-act-id={activity.localId} onclick={handleDeleteActivity} alternative-text="Delete activity" title="Delete activity" class="slds-m-left_xx-small"></lightning-button-icon>
+                                </div>
+                            </template>
+
+                            <lightning-button-group class="slds-m-top_x-small">
+                                <lightning-button label="Add Activity" data-day-id={day.localId} onclick={handleAddBlankActivity}></lightning-button>
+                                <lightning-button label="Insert from Library" data-day-id={day.localId} onclick={handleOpenActivitySearch}></lightning-button>
+                            </lightning-button-group>
+
+                            <div class="slds-m-top_small">
+                                <lightning-textarea label="Notes" data-day-id={day.localId} data-field="notes" value={day.notes} onchange={handleDayFieldChange}></lightning-textarea>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </lightning-card>
+
+        <!-- Popup is absolutely positioned inside .itinerary-root, so the blurred
+             backdrop only covers this component's own footprint, not the full screen -->
+        <template if:true={showTemplateModal}>
+            <div class="library-overlay">
+                <div class="library-popup">
+                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                        <h3 class="slds-text-heading_small">Insert Day from Library</h3>
+                        <lightning-button-icon icon-name="utility:close" onclick={closeTemplateModal} alternative-text="Close" title="Close"></lightning-button-icon>
+                    </div>
+                    <lightning-input type="search" label="Search templates" variant="label-hidden" placeholder="Search day templates..." value={templateSearchTerm} onchange={handleTemplateSearchInput}></lightning-input>
+                    <div class="library-results">
+                        <template for:each={templateResultsWithSelection} for:item="tpl">
+                            <div key={tpl.Id} class="slds-box slds-box_x-small slds-m-top_x-small slds-grid slds-grid_vertical-align-center">
+                                <lightning-input type="checkbox" label="Select" variant="label-hidden" data-tpl-id={tpl.Id} checked={tpl.isSelected} onchange={handleToggleTemplateSelect} class="slds-m-right_x-small"></lightning-input>
+                                <div>
+                                    <p class="slds-text-heading_small">{tpl.Title__c}</p>
+                                    <p class="slds-text-body_small slds-text-color_weak">{tpl.Country__c} • {tpl.City__c}</p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-m-top_small slds-text-align_right">
+                        <lightning-button label={addSelectedTemplatesLabel} variant="brand" onclick={handleAddSelectedTemplates} disabled={noTemplatesSelected}></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template if:true={showActivitySearch}>
+            <div class="library-overlay">
+                <div class="library-popup">
+                    <div class="slds-grid slds-grid_align-spread slds-m-bottom_small">
+                        <h3 class="slds-text-heading_small">Insert Activity from Library</h3>
+                        <lightning-button-icon icon-name="utility:close" onclick={closeActivitySearch} alternative-text="Close" title="Close"></lightning-button-icon>
+                    </div>
+                    <lightning-input type="search" label="Search activities" variant="label-hidden" placeholder="Search activities..." value={activitySearchTerm} onchange={handleActivitySearchInput}></lightning-input>
+                    <div class="library-results">
+                        <template for:each={activityResultsWithSelection} for:item="act">
+                            <div key={act.Id} class="slds-box slds-box_x-small slds-m-top_x-small slds-grid slds-grid_vertical-align-center">
+                                <lightning-input type="checkbox" label="Select" variant="label-hidden" data-act-id={act.Id} checked={act.isSelected} onchange={handleToggleActivitySelect} class="slds-m-right_x-small"></lightning-input>
+                                <p>{act.Activity_Description__c}</p>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-m-top_small slds-text-align_right">
+                        <lightning-button label={addSelectedActivitiesLabel} variant="brand" onclick={handleAddSelectedActivities} disabled={noActivitiesSelected}></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

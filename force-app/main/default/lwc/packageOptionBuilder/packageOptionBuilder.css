@@ -1,0 +1,40 @@
+.builder-container {
+    max-width: 100%;
+}
+
+.option-card,
+.flight-card {
+    background-color: #fafaf9;
+}
+
+.option-actions {
+    align-items: center;
+}
+
+.col-action {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.hotel-table {
+    min-width: 30rem; /* keeps columns usable; slds-scrollable_x wrapper handles overflow on narrow screens */
+}
+
+/* Mobile / tablet: stack button groups and let them wrap instead of
+   overflowing off the edge of the screen. */
+@media (max-width: 48em) {
+    .builder-container {
+        padding: 0.75rem;
+    }
+
+    lightning-button-group {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .option-actions lightning-button-group,
+    .flight-card lightning-button-group {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+}

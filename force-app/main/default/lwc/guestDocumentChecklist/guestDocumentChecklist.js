@@ -5,8 +5,7 @@ import getChecklistFiles from '@salesforce/apex/GuestChecklistPortalController.g
 import saveStagedFiles from '@salesforce/apex/GuestChecklistPortalController.saveStagedFiles';
 import getFilePreviewData from '@salesforce/apex/GuestChecklistPortalController.getFilePreviewData';
 import deleteChecklistFile from '@salesforce/apex/GuestChecklistPortalController.deleteChecklistFile';
-import TopLetterheadImage from '@salesforce/resourceUrl/TopLetterheadImage';
-import BottomLetterheadImage from '@salesforce/resourceUrl/BottomLetterheadImage';
+import BenchmarkLogo from '@salesforce/resourceUrl/Benchmark';
 
 const ACCEPTED_FORMATS = ['.pdf', '.png', '.jpg', '.jpeg']// '.doc', '.docx'];
 
@@ -70,8 +69,7 @@ function getPreviewMode(mimeType) {
 
 export default class GuestDocumentChecklist extends LightningElement {
 
-    topLetterheadImage = TopLetterheadImage;
-    bottomLetterheadImage = BottomLetterheadImage;
+    benchmarkLogo = BenchmarkLogo;
 
     @track categories = [];
 
@@ -229,7 +227,7 @@ export default class GuestDocumentChecklist extends LightningElement {
             const data = await getChecklist({ encodedId: this.encodedId });
 
             this.contactName = data.contactName;
-            this.opportunityName = data.opportunityName;
+            this.opportunityName = '[ '+data.opportunityName+' ]';
             this.stageName = data.stageName;
             this.statusLabel = data.statusLabel;
             this.detailText = data.detail;

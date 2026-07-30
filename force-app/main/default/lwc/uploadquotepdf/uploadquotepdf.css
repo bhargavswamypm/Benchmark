@@ -1,0 +1,45 @@
+.slds-file-selector__dropzone {
+    min-height: 3rem;
+}
+ 
+.quote-file-card {
+    border-radius: 0.5rem;
+}
+ 
+.action-row {
+    gap: 0.5rem;
+}
+ 
+.processing-row {
+    display: flex;
+    align-items: center;
+}
+ 
+.status-badge {
+    display: inline-block;
+    padding: 0.15rem 0.65rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+ 
+.status-warning {
+    background-color: #fef7e2;
+    color: #8a6d3b;
+}
+ 
+.status-success {
+    background-color: #e3f5e6;
+    color: #2e7d32;
+}
+ 
+.status-error {
+    background-color: #fde3e3;
+    color: #c23934;
+}
+ 
+.status-inverse {
+    background-color: #eef2f8;
+    color: #3a5a8c;
+}
